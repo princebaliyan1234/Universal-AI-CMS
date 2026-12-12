@@ -33,7 +33,47 @@ The product must not be hardcoded for Silence of Scribes. Separate content editi
 - Read-only by default; never rewrite source automatically.
 - Do not promise that any provider remains free. Check current pricing when cost decisions arise.
 
-## 3. Repositories
+## 3. Product distribution and per-website data architecture
+
+**Confirmed architectural decision (12 December 2026): public shared CMS engine + private per-website data repositories + Neon operational database.**
+
+The CMS is intended to be a reusable product. Its shared engine can be public, while each customer website's configuration and exported content remain in a separate private repository controlled by that website owner.
+
+### Repository roles
+
+1. **Public shared CMS engine repository** — this repository, `Universal-AI-CMS`. It contains reusable product code: scanner, dashboard, API, shared schemas, runtime SDK, publishing logic, migrations, documentation, and provider adapters. Do not put customer content, credentials, private configuration, or production data here.
+2. **Private per-website data repository** — one separate repository for each connected website, owned/authorized by that website's customer. Example name: `Silence-of-Scribes-CMS-Data`. It can hold that site's approved CMS configuration, approved content-model definitions, portable content exports, media manifests, published snapshot artifacts, and backup/export metadata. It must not contain secrets.
+3. **Website source repository** — the customer's existing website code repository. This remains separate from both the public CMS engine and the private CMS data repository. It may be public or private independently.
+4. **Neon PostgreSQL** — the operational store for active content, drafts, revisions, publication metadata, and other transactional CMS state. Git is not the live database for frequent editing operations.
+
+The private data repository is a versioned portability, backup, configuration, and export layer; it is not the primary live-write database. A future optional Git-only storage mode may be considered for customers who explicitly prefer it, but it is not the default architecture.
+
+### Tenant and data boundaries
+
+- Every connected website belongs to an isolated tenant/workspace and has a unique site identifier.
+- All API/database operations must enforce authorization and tenant/site scoping server-side; never trust a site ID supplied by the browser by itself.
+- A user must only be able to access repositories and content they have explicitly connected and are authorized to manage.
+- Private drafts, unpublished revisions, credentials, and internal metadata must never be included in a public website snapshot.
+- Published snapshots contain only content explicitly approved for publication.
+- Private per-website repositories must remain private unless their owner deliberately changes visibility.
+- Keep the website source repository, private CMS data repository, and shared CMS engine repository distinct.
+
+### Customer onboarding and GitHub access
+
+1. Customer connects their GitHub account to the CMS using the CMS product's own GitHub App/OAuth flow.
+2. Customer selects the website source repository; Scanner starts with read-only access.
+3. Scanner proposes pages, content fields, and collections for owner review.
+4. Customer selects or creates a separate private data repository for that website.
+5. The customer approves the content model and chooses which data is stored/exported there.
+6. Later write operations require narrowly scoped permissions and explicit approval; structural source changes must show a diff before a commit.
+
+ChatGPT's GitHub connection is only for development of this repository. It does not grant the future CMS product permission to access a customer's GitHub account. Never ask users to paste personal access tokens into chat or the CMS UI; use the official authorization flow and server-side credential handling.
+
+### Public distribution and licensing
+
+The engine repository is currently public, but **public visibility is not itself an open-source licence**. Before advertising the CMS as open source or permitting downstream reuse, choose and add an explicit licence after considering the project's distribution goals. Until then, do not claim that the code is licensed for unrestricted reuse.
+
+## 4. Repositories
 
 ### Existing website
 https://github.com/princebaliyan1234/Silence_of_Scribes_Portfolio
@@ -47,7 +87,7 @@ https://github.com/princebaliyan1234/Universal-AI-CMS
 
 This is the dedicated product repository. The corrected repository name is `Universal-AI-CMS`, default branch `main`. It was verified empty before initial setup. ChatGPT's GitHub integration and the CMS application's future GitHub authorization are separate systems.
 
-## 4. Intended repository structure
+## 5. Intended repository structure
 
 ```text
 Universal-AI-CMS/
@@ -69,7 +109,7 @@ Universal-AI-CMS/
 
 This is a direction, not a reason to create every package now. Implement only what the current milestone needs.
 
-## 5. Existing website discovery
+## 6. Existing website discovery
 
 The website was inspected read-only. Main pages observed:
 
@@ -119,7 +159,7 @@ Gallery behavior includes card selection, detail rendering, version switching, h
 
 The contact page contains social links and a form with ID `contactForm`, fields `name`, `email`, `subject`, `message`, and a `copyBtn`. Form behavior is handled by `contact-form.js`. Do not treat form controls as ordinary content or break submission, validation, or copy behavior.
 
-## 6. Milestones
+## 7. Milestones
 
 ### M1 — Scanner v1
 - Read source files from a directory; GitHub ingestion can be added after local scanner behavior is tested.
@@ -146,7 +186,7 @@ Validate drafts, generate immutable versioned JSON snapshots, publish snapshots,
 ### M5 — AI and universal connectors
 Provider-neutral AI adapter, human-reviewed AI suggestions, additional website/framework support, reusable connectors, onboarding, and safeguarded structural editing.
 
-## 7. Scanner design rules
+## 8. Scanner design rules
 
 - Use an HTML parser, not regular expressions as the primary parser.
 - Candidate libraries to evaluate: `parse5` (HTML), `acorn` or `@babel/parser` (JavaScript AST), `postcss` (CSS), and `zod` (runtime validation).
@@ -160,7 +200,7 @@ Provider-neutral AI adapter, human-reviewed AI suggestions, additional website/f
 - Scanner writes reports to a separate output location, never into the scanned website.
 - Report uncertainty rather than inventing a schema.
 
-## 8. Content and publishing model
+## 9. Content and publishing model
 
 Keep separate:
 1. Discovered schema — scanner proposal.
@@ -180,9 +220,13 @@ Website source → Read-only scanner → Discovery report
 
 Snapshots need schema and publication version IDs, validation, previous-version retention, rollback, cacheability, and portable JSON export. Never expose private drafts in the public snapshot.
 
-## 9. Security and authorization
+## 10. Security and authorization
 
 - The future CMS needs its own GitHub App/OAuth authorization; ChatGPT's GitHub connection does not authorize the CMS.
+- Enforce tenant/workspace and site-level isolation on every server-side read and write.
+- Keep the shared engine, each website's source repository, and each website's private CMS data repository separate.
+- Private drafts and unpublished revisions must never enter public snapshots; publish only explicitly approved content.
+- Use least-privilege access to both source and data repositories; start with read-only source scanning.
 - Prefer least-privilege GitHub App permissions.
 - Start with read-only access for scanning.
 - Request write permission only for a later approved workflow.
@@ -193,7 +237,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - Keep development and production credentials separate.
 - Audit destructive actions and preserve revisions where practical.
 
-## 10. Collaboration rules
+## 11. Collaboration rules
 
 1. Read this brief and inspect the current repository before continuing.
 2. Do not assume a previous chat's work exists; verify it.
@@ -208,13 +252,15 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 11. If permissions prevent a write, state the exact limitation and do not claim files were created.
 12. Keep this document updated after major decisions and milestones.
 
-## 11. Current status — 12 December 2026
+## 12. Current status — 12 December 2026
 
 - [x] Hybrid architecture selected: Neon for live content, GitHub for code and structure.
 - [x] Existing website repository identified and inspected read-only at a high level.
 - [x] Main page structure and important JS data structures documented.
 - [x] Correct CMS repository created: `princebaliyan1234/Universal-AI-CMS`.
 - [x] GitHub write access verified by successful commits to the CMS repository.
+- [x] Multi-website distribution architecture decided: shared public engine, private per-website data repositories, Neon operational database.
+- [x] Tenant isolation, private-draft/public-snapshot boundary, and CMS-owned GitHub authorization requirements documented.
 - [x] Initial README and project/scanner documentation committed.
 - [x] Shared discovery report TypeScript types committed.
 - [x] First read-only HTML scanner CLI committed.
@@ -227,12 +273,16 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 
 **Current implementation limitation:** Scanner v1 currently inventories HTML/JS/CSS and extracts HTML text/link/image candidates plus a basic repeated-direct-child heuristic. It does not yet analyze JavaScript AST or CSS rules, and has not yet been executed or typechecked in a real Node environment. Do not describe it as production-ready.
 
-## 12. Decision log
+## 13. Decision log
 
 | Decision | Status |
 |---|---|
 | Hybrid architecture | Confirmed |
 | Separate CMS repository | Confirmed |
+| Public shared engine + private per-website data repositories | Confirmed (12 Dec 2026) |
+| Neon as operational content store; Git data repos as versioned export/configuration layer | Confirmed (12 Dec 2026) |
+| Explicit open-source licence | Pending decision; public visibility is not a licence |
+| CMS-owned GitHub App/OAuth onboarding | Required design; not implemented |
 | Existing website remains separate | Confirmed |
 | React + TypeScript dashboard | Planned |
 | TypeScript HTTP API / Netlify Functions initially | Planned |
@@ -243,7 +293,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 | Deterministic read-only Scanner v1 | Confirmed direction |
 | CMS GitHub authorization | Not implemented |
 
-## 13. New-chat handoff prompt
+## 14. New-chat handoff prompt
 
 > This is the master brief for my Universal AI CMS project. Read it fully and treat it as the project's source of truth. Continue from the verified current status, not assumptions. First inspect the current GitHub repository and confirm what exists. Follow the architecture, safety rules, milestone order, and beginner-friendly workflow. Do not modify my existing website repository unless I explicitly approve it. Explain changes before making them and report only verified commits and test results.
 
