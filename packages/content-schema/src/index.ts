@@ -2,6 +2,14 @@ export type CandidateKind = "text" | "link" | "image";
 
 export type Confidence = "high" | "medium" | "low";
 
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
 export interface SourceLocation {
   file: string;
   selector: string;
@@ -38,6 +46,24 @@ export interface RepeatedGroup {
   confidence: Confidence;
 }
 
+export interface DiscoveredJsData {
+  id: string;
+  file: string;
+  name: string;
+  kind: "object" | "array";
+  itemCount: number;
+  keys: string[];
+  preview: JsonValue;
+  source: {
+    file: string;
+    line: number;
+    column: number;
+    start: number;
+    end: number;
+  };
+  confidence: Confidence;
+}
+
 export interface SourceFileInventory {
   html: string[];
   javascript: string[];
@@ -52,6 +78,7 @@ export interface ScanReport {
   sourceRoot: string;
   pages: DiscoveredPage[];
   repeatedGroups: RepeatedGroup[];
+  javascriptData: DiscoveredJsData[];
   inventory: SourceFileInventory;
   warnings: string[];
 }

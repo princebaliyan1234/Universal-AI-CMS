@@ -14,7 +14,8 @@ Output: a versioned JSON report containing:
 - discovered pages and sections;
 - candidate text, link, and image fields;
 - possible repeated sibling groups;
-- source file and structural locator for each candidate.
+- statically discoverable JavaScript objects and arrays, including a bounded nested preview;
+- source file, line, column, and structural locator for each candidate.
 
 ## Pipeline
 
@@ -24,9 +25,22 @@ Output: a versioned JSON report containing:
 4. Identify semantic sections and likely content containers.
 5. Extract candidate headings, paragraphs, list text, buttons, links, and images.
 6. Detect repeated direct-child patterns conservatively.
-7. Record JS/CSS inventory.
-8. Add AST-based JS data discovery in a later Scanner v1 increment.
-9. Validate and write the report outside the scanned source tree.
+7. Parse JavaScript with Acorn without executing it.
+8. Discover object/array initializers and simple object/array assignments.
+9. Extract only statically knowable literal values into a bounded preview; dynamic expressions are omitted.
+10. Validate and write the report outside the scanned source tree.
+
+## JavaScript analysis boundaries
+
+The JavaScript pass is intentionally static:
+- it never evaluates source code or calls website functions;
+- it recognizes variable declarations and simple assignments whose values are object or array literals;
+- it records collection names, top-level item counts, object keys, source offsets, and line/column locations;
+- it includes only a bounded preview (up to three top-level entries) and preserves nested object/array shape within that preview;
+- function calls, identifiers, getters, computed properties, and other dynamic expressions are not executed and are omitted from the preview;
+- parsing failures become warnings and do not stop the rest of the site scan.
+
+This is a discovery aid, not a guarantee that every runtime value is captured. Framework state, imported data, API responses, and values assembled at runtime require later adapters or human review.
 
 ## Multi-tenant product context
 
@@ -53,4 +67,4 @@ Do not store customer secrets, tokens, or credentials in scanner reports or per-
 
 ## Known limitations of the first increment
 
-The initial HTML pass cannot reliably infer every runtime-generated element, CSS background image, framework component, or semantic relationship. It must report uncertainty. JavaScript AST analysis and CSS selector correlation are planned follow-ups.
+The initial HTML pass cannot reliably infer every runtime-generated element, CSS background image, framework component, or semantic relationship. The JavaScript pass currently recognizes literal object/array initializers and simple assignments; imported values, computed properties, and runtime-generated content remain out of scope.

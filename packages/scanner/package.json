@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "acorn": "^8.14.0",
     "parse5": "^7.2.1"
   },
   "devDependencies": {

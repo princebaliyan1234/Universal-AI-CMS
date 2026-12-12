@@ -45,5 +45,17 @@ jobs:
             if (!report.repeatedGroups.some(group => group.itemCount === 3)) {
               throw new Error("Expected the three service cards to be detected as a repeated group");
             }
-            console.log("Report validation passed.");
+            const covers = report.javascriptData.find(item => item.name === "COVERS");
+            if (!covers || covers.kind !== "object" || covers.itemCount !== 4) {
+              throw new Error("Expected the COVERS object with four top-level entries");
+            }
+            const firstCover = covers.preview.battleGearTournament1;
+            if (!firstCover || !Array.isArray(firstCover.versions) || firstCover.versions.length !== 2) {
+              throw new Error("Nested cover version data was not preserved in the static preview");
+            }
+            const projects = report.javascriptData.find(item => item.name === "projects");
+            if (!projects || projects.kind !== "array" || projects.itemCount !== 3) {
+              throw new Error("Expected the projects array with three entries");
+            }
+            console.log("HTML and JavaScript report validation passed.");
           '
