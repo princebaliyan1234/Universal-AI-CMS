@@ -132,7 +132,7 @@ jobs:
           if (approvedModel.collections.some((item) => ["cgActive", "cgToken"].includes(item.name) && item.approvalStatus !== "pending")) throw new Error("Uncertain gallery runtime state must remain pending");
           const approvedBook = approvedModel.pages.find((page) => page.page === "books.html" && page.selector === "section.books-section:nth-of-type(2)");
           if (!approvedBook || approvedBook.fields.length < 1 || approvedBook.fields.some((field) => field.approvalStatus !== "approved")) throw new Error("Book information fields were not approved");
-          if (approvedModel.pages.flatMap((page) => page.fields).some((field) => field.approvalStatus === "approved" && page.page !== "books.html")) throw new Error("Non-book page fields were unexpectedly approved");
+          if (approvedModel.pages.some((page) => page.page !== "books.html" && page.fields.some((field) => field.approvalStatus === "approved"))) throw new Error("Non-book page fields were unexpectedly approved");
           if (!model.safety.requiresHumanApproval || model.safety.fieldsEditableByDefault) throw new Error("Content model safety defaults are invalid");
           if (model.collections.some((item) => item.name === "config")) throw new Error("Likely configuration leaked into the proposed content model");
           const coversModel = model.collections.find((item) => item.name === "COVERS");
