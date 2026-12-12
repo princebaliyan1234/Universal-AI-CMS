@@ -45,7 +45,7 @@ Scanner v1 will:
 
 It will not execute website JavaScript, rewrite source files, connect to production databases, or publish content.
 
-The Content Model Builder converts the scan report into a review-only proposal of page fields and collections. All proposals require human approval and remain non-editable by default. Likely configuration is excluded, unknown structures are flagged for caution, and nested previews are retained. See [Content Model Builder v1](docs/CONTENT_MODEL_BUILDER.md).
+The Content Model Builder converts the scan report into a review-only proposal of page fields and collections. All proposals require human approval and remain non-editable by default. Likely configuration is excluded, unknown structures are flagged for caution, and nested previews are retained. See [Content Model Builder v1](docs/CONTENT_MODEL_BUILDER.md) and the [Silence of Scribes content review](docs/SILENCE_OF_SCRIBES_CONTENT_REVIEW.md).
 
 ## Repository structure
 
@@ -84,7 +84,9 @@ npm install
 npm run scan -- --source ./path/to/site --out ./scanner-report.json
 npm run modelcheck
 npm run modeltest
-npm run model -- --report ./scanner-report.json --out ./content-model.json
+npm run model -- --report ./scanner-report.json --out ./content-model.json --manifest-out ./content-model-approvals.json
+# After reviewing the proposal and adding explicit decisions:
+npm run model -- --report ./scanner-report.json --out ./reviewed-content-model.json --decisions ./content-model-approvals.json
 ```
 
-The scanner writes the report to the requested output path. Keep that path outside the scanned website directory. The model builder reads that report and writes a separate review-only proposal; it never edits the website or enables fields automatically.
+The scanner writes the report to the requested output path. Keep that path outside the scanned website directory. The model builder reads that report and writes a separate review-only proposal plus an optional report-hash-bound approval template. It never edits the website or enables fields automatically. Only explicit approved decisions can set a proposal to editable; stale reports, unknown IDs, duplicate decisions, and malformed decisions are rejected.
