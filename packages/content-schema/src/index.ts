@@ -1,3 +1,22 @@
+
+export type InferredValueType = "string" | "number" | "boolean" | "null" | "object" | "array" | "unknown";
+
+export interface InferredShapeField {
+  name: string;
+  types: InferredValueType[];
+  optional: boolean;
+  occurrences: number;
+  properties?: InferredShapeField[];
+  items?: InferredShapeField[];
+}
+
+export interface InferredDataShape {
+  kind: "object" | "array" | "scalar" | "unknown";
+  recordCount: number;
+  properties?: InferredShapeField[];
+  items?: InferredShapeField[];
+}
+
 export type CandidateKind = "text" | "link" | "image";
 
 export type Confidence = "high" | "medium" | "low";
