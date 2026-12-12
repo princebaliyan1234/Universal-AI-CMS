@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { buildProposedContentModel } from "../src/index.js";
+import { applyApprovalDecisions, buildProposedContentModel } from "../src/index.js";
+import type { ContentModelApprovalManifest } from "../../content-schema/src/index.js";
 import type { ScanReport } from "../../content-schema/src/index.js";
 
 const report: ScanReport = {
@@ -78,7 +79,7 @@ const report: ScanReport = {
   warnings: []
 };
 
-const model = buildProposedContentModel(report);
+const model = buildProposedContentModel(report, "test-report-hash");
 assert.equal(model.pages.length, 1);
 assert.equal(model.pages[0].fields[0].editable, false);
 assert.equal(model.pages[0].fields[0].approvalStatus, "pending");
@@ -96,4 +97,43 @@ assert.equal(JSON.stringify(model).includes("must-not-leak"), false);
 assert.equal(model.safety.fieldsEditableByDefault, false);
 assert.equal(model.safety.websiteSourceModified, false);
 
-console.log("Content Model Builder tests passed.");
+const approved = applyApprovalDecisions(model, {
+  manifestVersion: "1.0",
+  sourceReportHash: "test-report-hash",
+  fields: [{ id: model.pages[0].fields[0].id, decision: "approved" }],
+  collections: [
+    { id: model.collections[0].id, decision: "approved" },
+    { id: model.collections[1].id, decision: "rejected" }
+  ]
+});
+assert.equal(approved.pages[0].fields[0].editable, true);
+assert.equal(approved.pages[0].fields[0].approvalStatus, "approved");
+assert.equal(approved.collections[0].editable, true);
+assert.equal(approved.collections[1].editable, false);
+assert.equal(approved.collections[1].approvalStatus, "rejected");
+assert.equal(approved.collections[2].approvalStatus, "pending");
+
+const staleManifest: ContentModelApprovalManifest = {
+  manifestVersion: "1.0",
+  sourceReportHash: "different-report",
+  fields: [],
+  collections: []
+};
+assert.throws(() => applyApprovalDecisions(model, staleManifest), /different scanner report/);
+assert.throws(() => applyApprovalDecisions(model, {
+  manifestVersion: "1.0",
+  sourceReportHash: "test-report-hash",
+  fields: [],
+  collections: [{ id: "not-a-real-id", decision: "approved" }]
+}), /unknown ID/);
+assert.throws(() => applyApprovalDecisions(model, {
+  manifestVersion: "1.0",
+  sourceReportHash: "test-report-hash",
+  fields: [],
+  collections: [
+    { id: model.collections[0].id, decision: "approved" },
+    { id: model.collections[0].id, decision: "rejected" }
+  ]
+}), /Duplicate approval decision/);
+
+console.log("Content Model Builder and approval tests passed.");
