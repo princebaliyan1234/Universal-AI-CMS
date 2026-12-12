@@ -1,6 +1,9 @@
 name: Scan portfolio website
 
 on:
+  push:
+    paths:
+      - ".github/workflows/scan-portfolio.yml"
   workflow_dispatch:
     inputs:
       source_ref:
