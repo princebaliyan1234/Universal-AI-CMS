@@ -53,6 +53,10 @@ jobs:
             if (!firstCover || !Array.isArray(firstCover.versions) || firstCover.versions.length !== 2) {
               throw new Error("Nested cover version data was not preserved in the static preview");
             }
+            const inlineContent = report.javascriptData.find(item => item.name === "INLINE_CONTENT");
+            if (!inlineContent || !inlineContent.file.includes("#inline-script-")) {
+              throw new Error("Expected inline JavaScript data from the HTML fixture");
+            }
             const projects = report.javascriptData.find(item => item.name === "projects");
             if (!projects || projects.kind !== "array" || projects.itemCount !== 3) {
               throw new Error("Expected the projects array with three entries");

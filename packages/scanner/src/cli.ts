@@ -100,7 +100,7 @@ async function inventoryFiles(root: string): Promise<SourceFileInventory> {
   return inventory;
 }
 
-async function scanPage(root: string, file: string): Promise<{ page: DiscoveredPage; groups: RepeatedGroup[] }> {
+async function scanPage(root: string, file: string): Promise<{ page: DiscoveredPage; groups: RepeatedGroup[]; inlineScripts: string[] }> {
   const html = await fs.readFile(path.join(root, file), "utf8");
   const document = parse(html) as unknown as NodeLike;
   const elements: NodeLike[] = [];
@@ -126,6 +126,14 @@ async function scanPage(root: string, file: string): Promise<{ page: DiscoveredP
           : [];
   const sections: DiscoveredSection[] = [];
   const repeatedGroups: RepeatedGroup[] = [];
+  const inlineScripts: string[] = [];
+  for (const element of elements) {
+    if (element.tagName !== "script" || getAttr(element, "src")) continue;
+    const type = getAttr(element, "type").toLowerCase().trim();
+    if (type && !["module", "text/javascript", "application/javascript"].includes(type)) continue;
+    const scriptSource = getText(element);
+    if (scriptSource.trim()) inlineScripts.push(scriptSource);
+  }
 
   for (let sectionIndex = 0; sectionIndex < selected.length; sectionIndex++) {
     const section = selected[sectionIndex];
@@ -221,7 +229,8 @@ async function scanPage(root: string, file: string): Promise<{ page: DiscoveredP
 
   return {
     page: { path: file, title: pageTitle, sections },
-    groups: repeatedGroups
+    groups: repeatedGroups,
+    inlineScripts
   };
 }
 
@@ -251,6 +260,11 @@ async function main(): Promise<void> {
       const result = await scanPage(sourceRoot, file);
       pages.push(result.page);
       repeatedGroups.push(...result.groups);
+      result.inlineScripts.forEach((source, index) => {
+        const inlineResult = analyzeJavaScript(source, `${file}#inline-script-${index + 1}`);
+        javascriptData.push(...inlineResult.discoveries);
+        if (inlineResult.warning) warnings.push(inlineResult.warning);
+      });
     } catch (error) {
       warnings.push(`Could not scan ${file}: ${error instanceof Error ? error.message : String(error)}`);
     }
