@@ -6,7 +6,7 @@ import type {
   ContentModelApprovalManifest,
   ScanReport
 } from "../../content-schema/src/index.js";
-import { applyApprovalDecisions, buildProposedContentModel } from "./index.js";
+import { applyApprovalDecisions, buildProposedContentModel, createSilenceOfScribesApprovalManifest } from "./index.js";
 
 function argument(args: string[], name: string): string | undefined {
   const index = args.indexOf(name);
@@ -19,6 +19,8 @@ async function main(): Promise<void> {
   const outputArg = argument(args, "--out");
   const decisionsArg = argument(args, "--decisions");
   const manifestOutputArg = argument(args, "--manifest-out");
+  const emptyManifestOutputArg = argument(args, "--empty-manifest-out");
+  const approvalProfile = argument(args, "--approval-profile");
 
   if (!reportArg || !outputArg) {
     throw new Error(
@@ -45,17 +47,31 @@ async function main(): Promise<void> {
   const sourceReportHash = createHash("sha256").update(reportText).digest("hex");
   let model = buildProposedContentModel(parsed as ScanReport, sourceReportHash);
 
+  if (approvalProfile && approvalProfile !== "silence-of-scribes") {
+    throw new Error(`Unsupported approval profile: ${approvalProfile}`);
+  }
+
   if (manifestOutputArg) {
     const manifestPath = path.resolve(manifestOutputArg);
-    const template: ContentModelApprovalManifest = {
+    const manifest = approvalProfile
+      ? createSilenceOfScribesApprovalManifest(model)
+      : { manifestVersion: "1.0" as const, sourceReportHash, fields: [], collections: [] };
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
+    console.log(`${approvalProfile ? "Approved scope manifest" : "Pending approval template"} written to: ${manifestPath}`);
+  }
+
+  if (emptyManifestOutputArg) {
+    const emptyPath = path.resolve(emptyManifestOutputArg);
+    const emptyManifest: ContentModelApprovalManifest = {
       manifestVersion: "1.0",
       sourceReportHash,
       fields: [],
       collections: []
     };
-    await mkdir(path.dirname(manifestPath), { recursive: true });
-    await writeFile(manifestPath, JSON.stringify(template, null, 2) + "\n", "utf8");
-    console.log(`Pending approval template written to: ${manifestPath}`);
+    await mkdir(path.dirname(emptyPath), { recursive: true });
+    await writeFile(emptyPath, JSON.stringify(emptyManifest, null, 2) + "\n", "utf8");
+    console.log(`Empty pending manifest written to: ${emptyPath}`);
   }
 
   if (decisionsArg) {
