@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { applyApprovalDecisions, buildProposedContentModel, createSilenceOfScribesApprovalManifest, findLegacyProjectsForRejection } from "../src/index.js";
+import { applyApprovalDecisions, buildProposedContentModel, createSilenceOfScribesApprovalManifest, applySilenceOfScribesContentProfile, findLegacyProjectsForRejection } from "../src/index.js";
 import type { ContentModelApprovalManifest } from "../../content-schema/src/index.js";
 import type { ScanReport } from "../../content-schema/src/index.js";
 
@@ -157,9 +157,15 @@ assert.equal(model.collections.length, 5);
 assert.notEqual(model.collections[3].id, model.collections[4].id, "different repeated DOM selectors must receive unique IDs");
 const heroProofProposal = model.collections[2];
 assert.equal(heroProofProposal.itemCount, 4);
-assert.equal(heroProofProposal.inferredShape?.recordCount, 4);
-assert.equal(heroProofProposal.inferredShape?.items?.find((field) => field.name === "coverRef")?.referenceTo, "COVERS");
-assert.ok(heroProofProposal.inferredShape?.items?.some((field) => field.name === "altText"));
+assert.equal(heroProofProposal.inferredShape, undefined,
+  "generic proposal builder must not attach Silence of Scribes-specific Hero Proof semantics");
+const profiledModel = applySilenceOfScribesContentProfile(model);
+const profiledHeroProof = profiledModel.collections.find((item) => item.id === heroProofProposal.id);
+assert.equal(profiledHeroProof?.inferredShape?.recordCount, 4);
+assert.equal(profiledHeroProof?.inferredShape?.items?.find((field) => field.name === "coverRef")?.referenceTo, "COVERS");
+assert.ok(profiledHeroProof?.inferredShape?.items?.some((field) => field.name === "altText"));
+assert.equal(profiledHeroProof?.approvalStatus, "pending");
+assert.equal(profiledHeroProof?.editable, false);
 assert.equal(model.assetManifests.length, 1);
 assert.equal(model.assetManifests[0].name, "IMAGES");
 assert.equal(model.collections.some((item) => item.name === "IMAGES"), false);
@@ -251,3 +257,6 @@ const invalidManifest = {
 } as unknown as ContentModelApprovalManifest;
 assert.throws(() => applyApprovalDecisions(model, invalidManifest), /Invalid approval decision/);
 console.log("Content Model Builder and approval tests passed.");
+
+const missingHero = { ...model, collections: model.collections.filter((item) => item.id !== heroProofProposal.id) };
+assert.throws(() => applySilenceOfScribesContentProfile(missingHero), /requires exactly one Hero Proof Images group/, "site profile must fail closed when its reviewed hero group is missing");
