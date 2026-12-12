@@ -88,6 +88,14 @@ jobs:
           const sample = JSON.parse(fs.readFileSync("scan-output/sample-report.json", "utf8"));
           const inlineFixture = sample.javascriptData.find((item) => item.name === "INLINE_CONTENT");
           if (!inlineFixture) throw new Error("Inline JavaScript after a // comment was not discovered");
+          for (const page of sample.pages) {
+            for (const section of page.sections) {
+              const selectors = section.candidates.map((candidate) => candidate.source.selector);
+              if (new Set(selectors).size !== selectors.length) {
+                throw new Error("Scanner produced duplicate candidate selectors in " + page.path + " / " + section.id);
+              }
+            }
+          }
 
           const report = JSON.parse(fs.readFileSync("scan-output/portfolio-report.json", "utf8"));
           const model = JSON.parse(fs.readFileSync("scan-output/content-model.json", "utf8"));
