@@ -2,7 +2,7 @@
 
 Review source: Scanner report and Content Model Builder output from the 12 December 2026 read-only scan.
 
-This document is a review recommendation, not an approval. Nothing in the generated proposal is enabled for editing until a human decision is added to an approval manifest.
+The owner approved the initial content-model scope on 12 December 2026. This document records the approved scope and the remaining implementation/review boundaries. Approval accepts the proposed future structure; it does not enable editing, write to Neon, modify the website source, or publish content.
 
 The latest generated proposal contains 110 distinct page-field proposals (after deduplicating repeated copies), 25 collection proposals, 1 separate asset-manifest proposal, and 2 excluded likely-configuration discoveries. All field and collection proposals remain pending.
 
@@ -57,7 +57,7 @@ The scan also excluded likely-configuration discoveries `config` and `formData`.
 | Other-provider comparison bullets | 7 | Approve as a comparison list | Owner-managed comparison copy; keep a separate group/type from the benefits list. |
 | FAQ details | 6 | Approve as FAQs | Genuine question-and-answer content. |
 
-## Recommended first approved content model
+## Owner-approved initial content model
 
 1. **Covers** — primary collection; preserve nested `versions`, optional client links and reviews.
 2. **Navigation Links** — shared site navigation.
@@ -78,8 +78,8 @@ The scan also excluded likely-configuration discoveries `config` and `formData`.
 - `cgActive`, `cgToken`, form controls, form subject options, animation wrapper groups, and gallery card duplicates.
 - `config` and `formData`.
 
-## Approval boundary
+## Approval boundary and deferred work
 
-The review-only proposal remains pending. An approval manifest must explicitly identify approved/rejected field and collection IDs. The manifest is tied to the exact scanner report hash; applying decisions to a different scan is rejected. Approval means the structure is accepted as a future CMS editing target. It does not itself modify the source website, write to Neon, or publish content.
+The owner has approved the scope listed above. The implementation must still generate an explicit report-hash-bound approval manifest using verified proposal IDs. The manifest must never approve uncertain runtime state, gallery duplicates, form controls, or dormant `PROJECTS`. Hero Proof Images remain optional and excluded until separately confirmed. Approval means the structure is accepted as a future CMS editing target. It does not itself modify the source website, write to Neon, or publish content. Remaining model areas are deferred for later implementation.
 
 Before enabling the Covers model in an editor, the complete source object and all 20 entries must be extracted and validated. The scanner preview is intentionally partial and is not a safe replacement for full source data.
