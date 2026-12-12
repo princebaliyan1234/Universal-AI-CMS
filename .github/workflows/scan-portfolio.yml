@@ -21,13 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out Universal AI CMS
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: cms-engine
           persist-credentials: false
 
       - name: Check out portfolio source (read-only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: princebaliyan1234/Silence_of_Scribes_Portfolio
           ref: ${{ inputs.source_ref }}
@@ -35,9 +35,10 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
+          package-manager-cache: false
 
       - name: Install scanner dependencies
         working-directory: cms-engine
@@ -116,7 +117,7 @@ jobs:
           NODE
 
       - name: Upload scan report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: silence-of-scribes-portfolio-scan
           path: cms-engine/scan-output/portfolio-report.json
