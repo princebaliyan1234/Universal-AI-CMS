@@ -1,0 +1,13 @@
+{
+  "name": "universal-ai-cms",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/content-schema",
+    "packages/scanner"
+  ],
+  "scripts": {
+    "scan": "npm run scan --workspace @universal-ai-cms/scanner --"
+  }
+}
