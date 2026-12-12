@@ -201,5 +201,6 @@ jobs:
             cms-engine/scan-output/content-model.json
             cms-engine/scan-output/content-model-approvals.json
             cms-engine/scan-output/reviewed-content-model.json
+            cms-engine/scan-output/approved-content-model.json
           if-no-files-found: error
           retention-days: 7
