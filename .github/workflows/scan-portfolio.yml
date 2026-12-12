@@ -73,7 +73,11 @@ jobs:
 
       - name: Build proposed content model
         working-directory: cms-engine
-        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/content-model.json
+        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/content-model.json --manifest-out ../../scan-output/content-model-approvals.json
+
+      - name: Apply empty approval manifest (all proposals stay pending)
+        working-directory: cms-engine
+        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/reviewed-content-model.json --decisions ../../scan-output/content-model-approvals.json
 
       - name: Validate portfolio scan and create summary
         working-directory: cms-engine
@@ -87,6 +91,8 @@ jobs:
 
           const report = JSON.parse(fs.readFileSync("scan-output/portfolio-report.json", "utf8"));
           const model = JSON.parse(fs.readFileSync("scan-output/content-model.json", "utf8"));
+          const manifest = JSON.parse(fs.readFileSync("scan-output/content-model-approvals.json", "utf8"));
+          const reviewedModel = JSON.parse(fs.readFileSync("scan-output/reviewed-content-model.json", "utf8"));
 
           if (report.schemaVersion !== "1.0") throw new Error("Unexpected report schema version");
           if (!Array.isArray(report.pages) || report.pages.length < 1) throw new Error("No HTML pages were discovered");
@@ -98,6 +104,9 @@ jobs:
           if (!covers) throw new Error("The inline COVERS object in covers.html was not discovered");
           if (report.repeatedGroups.length < 1) throw new Error("No nested repeated groups were detected");
           if (model.modelVersion !== "1.0") throw new Error("Unexpected content model version");
+          if (manifest.sourceReportHash !== model.sourceReportHash) throw new Error("Approval manifest is not bound to the scanner report");
+          if (reviewedModel.pages.some((page) => page.fields.some((field) => field.editable || field.approvalStatus !== "pending"))) throw new Error("Empty approval manifest unexpectedly enabled a field");
+          if (reviewedModel.collections.some((item) => item.editable || item.approvalStatus !== "pending")) throw new Error("Empty approval manifest unexpectedly enabled a collection");
           if (!model.safety.requiresHumanApproval || model.safety.fieldsEditableByDefault) throw new Error("Content model safety defaults are invalid");
           if (model.collections.some((item) => item.name === "config")) throw new Error("Likely configuration leaked into the proposed content model");
           if (!model.collections.some((item) => item.name === "COVERS")) throw new Error("COVERS collection proposal is missing");
@@ -145,5 +154,7 @@ jobs:
           path: |
             cms-engine/scan-output/portfolio-report.json
             cms-engine/scan-output/content-model.json
+            cms-engine/scan-output/content-model-approvals.json
+            cms-engine/scan-output/reviewed-content-model.json
           if-no-files-found: error
           retention-days: 7
