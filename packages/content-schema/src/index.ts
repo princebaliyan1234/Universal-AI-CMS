@@ -138,8 +138,8 @@ export interface ProposedCollection {
   };
   classification: "likely-content" | "unknown";
   confidence: Confidence;
-  approvalStatus: "pending";
-  editable: false;
+  approvalStatus: ApprovalStatus;
+  editable: boolean;
   reviewNote: string;
 }
 
