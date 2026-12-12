@@ -41,6 +41,7 @@ The scan also excluded likely-configuration discoveries `config` and `formData`.
 | Book synopsis paragraphs | 3 | Approve as a Book field | Preserve paragraph boundaries in a rich-text or structured paragraph field. |
 | Book tags | 9 | Approve as a Book field | Store as an ordered list of tags. |
 | Contact channel cards | 4 | Approve as Contact Channels | Genuine owner-managed links such as Instagram, YouTube, Fiverr and writing platforms. |
+| Service cards | 6 | Approve as Services | The six `.home-deliver` articles form a genuine service collection. Their `d1`–`d6`, `scroll-reveal`, `is-wide`, and `is-soon` classes are visual modifiers, not different content types. |
 | Contact form groups | 4 | Exclude from content | These are name/email/subject/message controls. Keep form behavior and validation in application code. |
 | Contact subject options | 6 | Defer to future form settings | These are selectable form choices, not general page content. |
 | Typographic gallery cards | 4 | Do not model separately | Rendered from the `COVERS` source. |
@@ -68,6 +69,7 @@ The scan also excluded likely-configuration discoveries `config` and `formData`.
 8. **Service Comparison** — two ordered lists (our benefits and comparison copy).
 9. **Book** — one record with title, status, cover media reference, external link, genres, statistics, synopsis paragraphs and tags.
 10. **Hero Proof Images** — optional small ordered list; approve only if this strip should be owner-managed.
+11. **Services** — six service records; preserve the coming-soon status on the YouTube thumbnails service.
 
 ## Keep out of first approval
 
