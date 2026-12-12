@@ -58,6 +58,18 @@ const report: ScanReport = {
     classification: "likely-content",
     classificationReason: "Content-like variable name."
   }, {
+    id: "images",
+    file: "images.js",
+    name: "IMAGES",
+    kind: "object",
+    itemCount: 30,
+    keys: ["logo", "authorAvatar", "cover"],
+    preview: { logo: "images/logo.png", authorAvatar: "images/author.webp" },
+    source: { file: "images.js", line: 1, column: 0, start: 0, end: 40 },
+    confidence: "high",
+    classification: "likely-content",
+    classificationReason: "Asset registry."
+  }, {
     id: "config",
     file: "netlify/functions/contact.js",
     name: "config",
@@ -92,6 +104,9 @@ assert.equal(model.pages[0].fields.length, 1, "identical candidates should be de
 assert.equal(model.pages[0].fields[0].editable, false);
 assert.equal(model.pages[0].fields[0].approvalStatus, "pending");
 assert.equal(model.collections.length, 3);
+assert.equal(model.assetManifests.length, 1);
+assert.equal(model.assetManifests[0].name, "IMAGES");
+assert.equal(model.collections.some((item) => item.name === "IMAGES"), false);
 assert.equal(model.collections[0].itemCount, 20);
 assert.deepEqual(
   (model.collections[0].samplePreview as { first: { versions: unknown[] } }).first.versions,
