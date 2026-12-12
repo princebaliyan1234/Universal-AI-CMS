@@ -356,3 +356,10 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 > This is the master brief for my Universal AI CMS project. Read it fully and treat it as the project's source of truth. Continue from the verified current status, not assumptions. First inspect the current GitHub repository and confirm what exists. Follow the architecture, safety rules, milestone order, and beginner-friendly workflow. Do not modify my existing website repository unless I explicitly approve it. Explain changes before making them and report only verified commits and test results.
 
 **Maintenance:** Update this document after every major architecture decision, completed milestone, repository restructure, or provider/stack change. Keep status factual and dated.
+
+### Hero Proof Images profile isolation
+- [x] Removed Hero Proof Images selector and `COVERS` relationship assumptions from the generic proposal builder.
+- [x] Added opt-in `applySilenceOfScribesContentProfile`; it checks the exact reviewed selector and four-item count before adding `coverRef` → `COVERS` and `altText`.
+- [x] CLI and CI explicitly select the Silence of Scribes profile for site-specific model outputs; generic proposals remain domain-agnostic.
+- [x] Tests confirm generic-builder isolation, site-profile enrichment, pending/non-editable safety, and fail-closed behavior when the expected group is absent.
+- [x] CI run [#118](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48946773519) passed all typechecks, tests, scans, profile applications, and validation.
