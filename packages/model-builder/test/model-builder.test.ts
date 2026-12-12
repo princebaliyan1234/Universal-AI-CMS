@@ -136,4 +136,10 @@ assert.throws(() => applyApprovalDecisions(model, {
   ]
 }), /Duplicate approval decision/);
 
+assert.throws(() => applyApprovalDecisions(model, {
+  manifestVersion: "1.0",
+  sourceReportHash: "test-report-hash",
+  fields: [],
+  collections: [{ id: model.collections[0].id, decision: "maybe" as "approved" }]
+}), /Invalid approval decision/);
 console.log("Content Model Builder and approval tests passed.");
