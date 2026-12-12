@@ -24,17 +24,25 @@ export function buildProposedContentModel(
       page: page.path,
       heading: section.heading,
       selector: section.selector,
-      fields: section.candidates.map((candidate): ProposedField => ({
-        id: fieldId(page.path, section.id, candidate.id),
-        label: candidate.label,
-        type: candidate.kind,
-        currentValue: candidate.value,
-        source: candidate.source,
-        confidence: candidate.confidence,
-        approvalStatus: "pending",
-        editable: false,
-        reviewNote: "Candidate extracted from HTML. Confirm that this is owner-managed content and that the selector is stable."
-      }))
+      fields: section.candidates
+        .filter((candidate, index, candidates) =>
+          candidates.findIndex((other) =>
+            other.kind === candidate.kind &&
+            other.label === candidate.label &&
+            other.value === candidate.value
+          ) === index
+        )
+        .map((candidate): ProposedField => ({
+          id: fieldId(page.path, section.id, candidate.id),
+          label: candidate.label,
+          type: candidate.kind,
+          currentValue: candidate.value,
+          source: candidate.source,
+          confidence: candidate.confidence,
+          approvalStatus: "pending",
+          editable: false,
+          reviewNote: "Candidate extracted from HTML. Confirm that this is owner-managed content and that the selector is stable. Identical candidates in the same section are deduplicated to avoid repeated marquee copies."
+        }))
     }))
   );
 
