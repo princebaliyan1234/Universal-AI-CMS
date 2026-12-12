@@ -28,8 +28,8 @@ A website may expose `CLIENT_STORIES` with `clientName`, `feedback`, and nested 
 
 ## Important boundary
 
-The Silence of Scribes approval profile is a site-specific fixture/profile. It is not the generic CMS schema. Its explicit selectors, source names, expected counts, and reviewed relationships must remain isolated from generic inference and mapping. The generic mapper must be testable using unrelated fixture websites with unrelated naming conventions.
+The Silence of Scribes approval profile is a site-specific fixture/profile. It is not the generic CMS schema. Its explicit selectors, source names, expected counts, and reviewed relationships must remain isolated from generic inference and mapping. The Hero Proof Images relationship (`coverRef` → `COVERS`) is now added only by `applySilenceOfScribesContentProfile`; the generic proposal builder emits that repeated DOM group as an unclassified structural hint without a site-specific schema. The CLI applies the profile only when `--approval-profile silence-of-scribes` is explicitly supplied. The generic mapper must be testable using unrelated fixture websites with unrelated naming conventions.
 
 ## Not claimed yet
 
-This layer is the generic contract and first deterministic mapping implementation. It does not yet provide full source-value extraction, stable identity across changing scans, semantic AI classification, dashboard schema editing, Neon persistence, or framework runtime adapters.
+This layer is the generic contract and first deterministic mapping implementation. Site-specific enrichment is opt-in and isolated in named profiles. It does not yet provide full source-value extraction, stable identity across changing scans, semantic AI classification, dashboard schema editing, Neon persistence, or framework runtime adapters.
