@@ -125,40 +125,23 @@ export function buildProposedContentModel(
         : "Unclassified application data. Review carefully; do not enable editing until its purpose and safety are confirmed."
     }));
 
-  const heroProofSelector = "#hero > div.container.home-hero-inner > div.home-hero-text > div.fade-in.home-proof > div.home-proof-covers > img";
-  const repeatedCollections: ProposedCollection[] = report.repeatedGroups.map((group) => {
-    const isHeroProofImages = group.page === "index.html" &&
-      group.selector === heroProofSelector && group.itemCount === 4;
-    return {
-      id: repeatedGroupId(group.page, group.selector),
-      name: group.selector,
-      sourceKind: "repeated-dom-group",
-      itemCount: group.itemCount,
-      samplePreview: group.sampleLabels,
-      previewIsPartial: true,
-      ...(isHeroProofImages ? {
-        inferredShape: {
-          kind: "array" as const,
-          recordCount: 4,
-          items: [
-            { name: "coverRef", types: ["string" as const], optional: false, occurrences: 4, referenceTo: "COVERS" },
-            { name: "altText", types: ["string" as const], optional: false, occurrences: 4 }
-          ]
-        }
-      } : {}),
-      source: {
-        file: group.page,
-        selector: group.selector
-      },
-      classification: "unknown",
-      confidence: group.confidence,
-      approvalStatus: "pending",
-      editable: false,
-      reviewNote: isHeroProofImages
-        ? "Owner-managed ordered list of four hero proof items. Each item references an existing COVERS record by its stable key and may provide accessible alt text. Array order controls display order; images are resolved through the referenced cover's media/version data."
-        : "Repeated markup is only a visual-pattern hint. Confirm that these items form a real content collection rather than duplicated layout or controls."
-    };
-  });
+  const repeatedCollections: ProposedCollection[] = report.repeatedGroups.map((group) => ({
+    id: repeatedGroupId(group.page, group.selector),
+    name: group.selector,
+    sourceKind: "repeated-dom-group",
+    itemCount: group.itemCount,
+    samplePreview: group.sampleLabels,
+    previewIsPartial: true,
+    source: {
+      file: group.page,
+      selector: group.selector
+    },
+    classification: "unknown",
+    confidence: group.confidence,
+    approvalStatus: "pending",
+    editable: false,
+    reviewNote: "Repeated markup is only a visual-pattern hint. Confirm that these items form a real content collection rather than duplicated layout or controls."
+  }));
 
   const model: ProposedContentModel = {
     modelVersion: "1.0",
@@ -197,6 +180,40 @@ export function findLegacyProjectsForRejection(model: ProposedContentModel): Pro
 }
 
 /**
+ * Applies reviewed, website-specific semantics to the generic proposal.
+ * This profile is deliberately separate from buildProposedContentModel so the
+ * universal builder never assumes Silence of Scribes selectors or collections.
+ */
+export function applySilenceOfScribesContentProfile(model: ProposedContentModel): ProposedContentModel {
+  const selector = "#hero > div.container.home-hero-inner > div.home-hero-text > div.fade-in.home-proof > div.home-proof-covers > img";
+  const matches = model.collections.filter((item) =>
+    item.sourceKind === "repeated-dom-group" &&
+    item.source.file === "index.html" &&
+    item.source.selector === selector &&
+    item.itemCount === 4
+  );
+  if (matches.length !== 1) {
+    throw new Error(`Silence of Scribes profile requires exactly one Hero Proof Images group with count 4; found ${matches.length}.`);
+  }
+  const target = matches[0];
+  return {
+    ...model,
+    collections: model.collections.map((item) => item.id !== target.id ? item : ({
+      ...item,
+      inferredShape: {
+        kind: "array",
+        recordCount: 4,
+        items: [
+          { name: "coverRef", types: ["string"], optional: false, occurrences: 4, referenceTo: "COVERS" },
+          { name: "altText", types: ["string"], optional: false, occurrences: 4 }
+        ]
+      },
+      reviewNote: "Silence of Scribes-specific ordered hero proof list. Each item references an existing COVERS record by its stable key and provides accessible alt text. Array order controls display order; images resolve through the referenced cover's media/version data."
+    }))
+  };
+}
+
+/**
  * Builds the explicit first-round approval manifest for the owner's approved
  * Silence of Scribes scope. Every match is exact and count-checked; missing or
  * ambiguous discoveries fail closed. Unselected proposals remain pending.
@@ -204,6 +221,7 @@ export function findLegacyProjectsForRejection(model: ProposedContentModel): Pro
 export function createSilenceOfScribesApprovalManifest(
   model: ProposedContentModel
 ): ContentModelApprovalManifest {
+  model = applySilenceOfScribesContentProfile(model);
   const approvedSpecs = [
     { name: "COVERS", sourceKind: "javascript-object", variable: "COVERS", filePrefix: "covers.html#inline-script", count: 20 },
     { name: "LINKS", sourceKind: "javascript-array", variable: "LINKS", filePrefix: "nav.js", count: 4 },
