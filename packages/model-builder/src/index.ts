@@ -58,7 +58,7 @@ export function buildProposedContentModel(report: ScanReport): ProposedContentMo
         line: item.source.line,
         column: item.source.column
       },
-      classification: item.classification,
+      classification: item.classification === "likely-content" ? "likely-content" : "unknown",
       confidence: item.confidence,
       approvalStatus: "pending",
       editable: false,
