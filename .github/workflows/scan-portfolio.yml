@@ -51,7 +51,7 @@ jobs:
         working-directory: cms-engine
         run: |
           mkdir -p scan-output
-          npm run scan -- --source ./packages/scanner/test/fixtures/sample-site --out ./scan-output/sample-report.json
+          npm run scan -- --source ./test/fixtures/sample-site --out ../../scan-output/sample-report.json
 
       - name: Scan portfolio source
         working-directory: cms-engine
