@@ -28,7 +28,8 @@ Output: a versioned JSON report containing:
 7. Extract inline script source without normalizing whitespace or comments, then parse JavaScript with Acorn without executing it.
 8. Discover object/array initializers and simple object/array assignments.
 9. Extract only statically knowable literal values into a bounded preview; dynamic expressions are omitted.
-10. Classify discovered structures as likely content, likely configuration, or unknown using cautious deterministic heuristics.\n11. Validate and write the report outside the scanned source tree.
+10. Classify discovered structures as likely content, likely configuration, or unknown using cautious deterministic heuristics.
+11. Validate and write the report outside the scanned source tree.
 
 ## JavaScript analysis boundaries
 
@@ -38,7 +39,9 @@ The JavaScript pass is intentionally static:
 - it records collection names, top-level item counts, object keys, source offsets, and line/column locations;
 - it includes only a bounded preview (up to three top-level entries) and preserves nested object/array shape within that preview;
 - function calls, identifiers, getters, computed properties, and other dynamic expressions are not executed and are omitted from the preview;
-- inline script extraction preserves original line breaks so `//` comments cannot swallow later declarations;\n- parsing failures become warnings and do not stop the rest of the site scan;\n- each discovery receives a cautious `likely-content`, `likely-configuration`, or `unknown` classification with a reason; classification is a review aid, not permission to edit.
+- inline script extraction preserves original line breaks so `//` comments cannot swallow later declarations;
+- parsing failures become warnings and do not stop the rest of the site scan;
+- each discovery receives a cautious `likely-content`, `likely-configuration`, or `unknown` classification with a reason; classification is a review aid, not permission to edit.
 
 This is a discovery aid, not a guarantee that every runtime value is captured. Framework state, imported data, API responses, and values assembled at runtime require later adapters or human review.
 
