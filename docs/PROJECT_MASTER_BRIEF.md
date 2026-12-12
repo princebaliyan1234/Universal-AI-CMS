@@ -297,6 +297,14 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Latest real proposal: 16 page sections, 110 distinct page-field proposals after deduplication, 25 collection proposals, 1 asset-manifest proposal, and 2 excluded likely-configuration discoveries. Every field and collection remains pending.
 - [x] Latest artifact [16603067266](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942203026/artifacts/16603067266) contains the scan report, proposed model, empty approval template, and reviewed model with all proposals still pending.
 
+### Post-PR #2 work in progress — PR #3
+- [x] AST-based JavaScript structure inference added: field names, value type unions, optionality, occurrence counts, nested object properties, and array item shapes; literal content values are not copied into schema metadata.
+- [x] Inferred shapes are carried into proposed JavaScript collections.
+- [x] CI verifies the real 20-record COVERS object, nested versions.key / versions.label, and optional nested review.author / review.text.
+- [x] Model-builder tests cover nested and optional shape propagation.
+- [x] Scanner typecheck, model-builder typecheck/tests, regression fixture, real portfolio scan, model generation, validation, and artifact upload passed in run #67; scanner validation run #64 passed.
+- [ ] Explicit approval manifest generation for the approved content areas, using IDs from the verified scan report.
+
 ### Not implemented yet
 - Interactive dashboard approval UI.
 - User-confirmed approval decisions for the recommended Silence of Scribes model.
@@ -305,9 +313,9 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - Neon persistence, authentication, dashboard, content editor, media upload, publishing, and website runtime.
 - Per-site private data repository automation and CMS-owned GitHub App/OAuth.
 
-**Current branch at the time of this brief revision:** `feature/approved-content-model-and-deep-inference` (implementation in progress after PR #2 was merged).
+**Current branch:** `feature/approved-content-model-and-deep-inference` (PR #3 open; awaiting review).
 
-**Latest verified CI:** [run #49](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942034548) succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094/artifacts/16602997169) contains all four JSON files.
+**Latest verified CI after PR #2 merge:** [portfolio scan run #67](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48943422271) succeeded; [scanner validation run #64](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48943426036) succeeded. The [scan/model artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48943422271/artifacts/16602894905) contains the generated reports. PR #3 is open for review.
 
 ## 13. Decision log
 
