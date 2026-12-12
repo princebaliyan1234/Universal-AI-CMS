@@ -180,6 +180,14 @@ assert.equal(model.safety.fieldsEditableByDefault, false);
 assert.equal(model.safety.websiteSourceModified, false);
 assert.throws(() => createSilenceOfScribesApprovalManifest(model), /Approved scope requires exactly one LINKS proposal/);
 
+const noLegacyProjects = {
+  ...model,
+  collections: model.collections.filter((item) => item.name !== "PROJECTS")
+};
+assert.doesNotThrow(() => createSilenceOfScribesApprovalManifest(noLegacyProjects),
+  "site profile must remain valid after legacy Projects data is removed");
+
+
 const approved = applyApprovalDecisions(model, {
   manifestVersion: "1.0",
   sourceReportHash: "test-report-hash",
