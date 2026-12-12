@@ -4,6 +4,19 @@ Review source: Scanner report and Content Model Builder output from the 12 Decem
 
 This document is a review recommendation, not an approval. Nothing in the generated proposal is enabled for editing until a human decision is added to an approval manifest.
 
+## Page-level field candidates
+
+The first scan contained 123 raw HTML field candidates across 16 sections: 87 text candidates, 34 links, and 2 image references. These are not 123 approvals. Some candidates are repeated marquee copies, and some text candidates are functional controls.
+
+The scanner now records a unique structural selector for each candidate using an explicit child path and `:nth-of-type()` segments. The model builder also deduplicates identical kind/label/value candidates within a section so repeated marquee copies do not become duplicate fields. CI checks selector uniqueness.
+
+Recommended handling:
+- Approve ordinary headings, descriptive paragraphs, owner-managed links, and image references after checking their context.
+- Treat image fields as Media Library references, not free-form path text.
+- Do not approve interactive button labels such as `Copy ID`, `Send Message`, `All`, or `Spine & Back` as ordinary content fields. These belong to functional UI or gallery-filter behavior.
+- Keep repeated homepage cover links as one curated Featured Covers list, not multiple copies created by the marquee animation.
+- The Discord contact card is rendered as non-link markup and is not captured by the Contact Channels repeated-link group; add it deliberately as a contact channel if desired.
+
 ## JavaScript discoveries
 
 | Discovery | Evidence | Recommendation | Reason |
