@@ -184,6 +184,18 @@ export function buildProposedContentModel(
  * Unknown IDs, duplicate decisions, and stale report hashes are rejected.
  */
 
+/** Optional site-specific exclusion: redesigned sites may have removed legacy Projects data. */
+export function findLegacyProjectsForRejection(model: ProposedContentModel): ProposedCollection[] {
+  const matches = model.collections.filter((item) =>
+    item.name === "PROJECTS" && item.source.variable === "PROJECTS" &&
+    item.source.file === "projects.js"
+  );
+  if (matches.length > 1) {
+    throw new Error("Multiple legacy PROJECTS structures were found; review the site-specific profile.");
+  }
+  return matches;
+}
+
 /**
  * Builds the explicit first-round approval manifest for the owner's approved
  * Silence of Scribes scope. Every match is exact and count-checked; missing or
@@ -231,15 +243,7 @@ export function createSilenceOfScribesApprovalManifest(
   }
   const bookFieldIds = bookSections[0].fields.map((field) => field.id);
 
-  // Legacy project data may already have been removed from a redesigned site.
-  // If it is still present, reject it explicitly; its presence is never required.
-  const rejectedCollections = model.collections.filter((item) =>
-    item.name === "PROJECTS" && item.source.variable === "PROJECTS" &&
-    item.source.file === "projects.js"
-  );
-  if (rejectedCollections.length > 1) {
-    throw new Error("Multiple legacy PROJECTS structures were found; review the site-specific profile.");
-  }
+  const rejectedCollections = findLegacyProjectsForRejection(model);
 
   return {
     manifestVersion: "1.0",
