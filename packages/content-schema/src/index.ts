@@ -149,6 +149,7 @@ export interface ProposedCollection {
   itemCount: number;
   samplePreview: JsonValue | null;
   previewIsPartial: boolean;
+  inferredShape?: InferredDataShape;
   source: {
     file: string;
     selector?: string;
