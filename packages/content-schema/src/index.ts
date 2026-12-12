@@ -143,6 +143,16 @@ export interface ProposedCollection {
   reviewNote: string;
 }
 
+export interface ProposedAssetManifest {
+  id: string;
+  name: string;
+  itemCount: number;
+  samplePreview: JsonValue;
+  previewIsPartial: boolean;
+  sourceFile: string;
+  reviewNote: string;
+}
+
 export interface ExcludedDiscovery {
   id: string;
   name: string;
@@ -156,6 +166,7 @@ export interface ProposedContentModel {
   sourceReportHash: string;
   pages: ProposedSectionModel[];
   collections: ProposedCollection[];
+  assetManifests: ProposedAssetManifest[];
   excluded: ExcludedDiscovery[];
   safety: {
     requiresHumanApproval: true;
