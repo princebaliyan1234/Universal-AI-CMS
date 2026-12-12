@@ -265,7 +265,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Inline script whitespace/comment preservation and regression coverage.
 - [x] Likely-content / likely-configuration / unknown classification.
 - [x] Candidate-specific DOM selectors now use explicit child paths and `:nth-of-type()` segments; CI checks selector uniqueness.
-- [x] Real portfolio scan: 4 HTML pages, 16 sections, 8 JavaScript structures, 19 possible repeated groups, 0 scanner warnings.
+- [x] Real portfolio scan: 4 HTML pages, 16 sections, 8 JavaScript structures, 20 possible repeated groups, 0 scanner warnings.
 - [x] Portfolio source repository remained read-only and unchanged.
 
 ### Maintenance and Content Model Builder — implemented on PR branch
@@ -281,9 +281,9 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Approval application rejects stale report hashes, unknown IDs, duplicate decisions, malformed decisions, and unsupported manifest versions.
 - [x] Added tests for nested data preservation, configuration exclusion, duplicate candidate handling, approval/rejection, stale manifests, unknown IDs, duplicate IDs, and invalid decisions.
 - [x] Portfolio review recommendations documented in `docs/SILENCE_OF_SCRIBES_CONTENT_REVIEW.md`.
-- [x] Latest verified GitHub Actions [run #45](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094) passed on Node.js 24: scanner/model-builder typechecks, tests, sample scan, real portfolio scan, proposal generation, empty-manifest application, validation, and artifact upload.
-- [x] Latest real proposal: 16 page sections, 110 distinct page-field proposals after deduplication, 24 collection proposals, 1 asset-manifest proposal, and 2 excluded likely-configuration discoveries. Every field and collection remains pending.
-- [x] Latest artifact [16602997169](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094/artifacts/16602997169) contains the scan report, proposed model, empty approval template, and reviewed model with all proposals still pending.
+- [x] Latest verified GitHub Actions [run #49](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942034548) passed on Node.js 24: scanner/model-builder typechecks, tests, sample scan, real portfolio scan, proposal generation, empty-manifest application, validation, and artifact upload.
+- [x] Latest real proposal: 16 page sections, 110 distinct page-field proposals after deduplication, 25 collection proposals, 1 asset-manifest proposal, and 2 excluded likely-configuration discoveries. Every field and collection remains pending.
+- [x] Latest artifact [16602957809](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942034548/artifacts/16602957809) contains the scan report, proposed model, empty approval template, and reviewed model with all proposals still pending.
 
 ### Not implemented yet
 - Interactive dashboard approval UI.
@@ -295,7 +295,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 
 **Current branch:** `maintenance-node24-content-model-builder` (PR #2 open; changes are not yet merged to `main`).
 
-**Latest verified CI:** [run #45](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094) succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094/artifacts/16602997169) contains all four JSON files.
+**Latest verified CI:** [run #49](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942034548) succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094/artifacts/16602997169) contains all four JSON files.
 
 ## 13. Decision log
 
