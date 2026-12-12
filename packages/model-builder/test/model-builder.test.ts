@@ -213,6 +213,12 @@ assert.throws(() => applyApprovalDecisions(model, {
 assert.throws(() => applyApprovalDecisions(model, {
   manifestVersion: "1.0",
   sourceReportHash: "test-report-hash",
+  fields: [{ id: "not-a-real-field-id", decision: "approved" }],
+  collections: []
+}), /unknown ID/);
+assert.throws(() => applyApprovalDecisions(model, {
+  manifestVersion: "1.0",
+  sourceReportHash: "test-report-hash",
   fields: [],
   collections: [
     { id: model.collections[0].id, decision: "approved" },
