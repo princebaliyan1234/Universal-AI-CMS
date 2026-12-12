@@ -1,4 +1,5 @@
 import type {
+  ContentModelApprovalManifest,
   ProposedCollection,
   ProposedContentModel,
   ProposedField,
@@ -13,7 +14,10 @@ function fieldId(page: string, sectionId: string, candidateId: string): string {
  * Converts scanner discoveries into a review-only model proposal.
  * It never enables editing and never copies likely configuration into the model.
  */
-export function buildProposedContentModel(report: ScanReport): ProposedContentModel {
+export function buildProposedContentModel(
+  report: ScanReport,
+  sourceReportHash: string
+): ProposedContentModel {
   const pages = report.pages.flatMap((page) =>
     page.sections.map((section) => ({
       id: section.id,
@@ -88,6 +92,7 @@ export function buildProposedContentModel(report: ScanReport): ProposedContentMo
   return {
     modelVersion: "1.0",
     sourceReportVersion: report.schemaVersion,
+    sourceReportHash,
     pages,
     collections: [...javascriptCollections, ...repeatedCollections],
     excluded,
@@ -96,6 +101,59 @@ export function buildProposedContentModel(report: ScanReport): ProposedContentMo
       fieldsEditableByDefault: false,
       configurationExcluded: true,
       websiteSourceModified: false
+    }
+  };
+}
+
+/**
+ * Applies explicit human decisions to an existing proposal.
+ * Unknown IDs, duplicate decisions, and stale report hashes are rejected.
+ */
+export function applyApprovalDecisions(
+  model: ProposedContentModel,
+  manifest: ContentModelApprovalManifest
+): ProposedContentModel {
+  if (manifest.manifestVersion !== "1.0") {
+    throw new Error("Unsupported approval manifest version.");
+  }
+  if (manifest.sourceReportHash !== model.sourceReportHash) {
+    throw new Error("Approval manifest belongs to a different scanner report. Regenerate the manifest and review the new proposal.");
+  }
+
+  const apply = <T extends { id: string; approvalStatus: "pending" | "approved" | "rejected"; editable: boolean }>(
+    items: T[],
+    decisions: ContentModelApprovalManifest["fields"]
+  ): T[] => {
+    const knownIds = new Set(items.map((item) => item.id));
+    const seen = new Set<string>();
+
+    for (const decision of decisions) {
+      if (seen.has(decision.id)) {
+        throw new Error(`Duplicate approval decision for ID: ${decision.id}`);
+      }
+      if (!knownIds.has(decision.id)) {
+        throw new Error(`Approval decision references unknown ID: ${decision.id}`);
+      }
+      seen.add(decision.id);
+    }
+
+    const decisionMap = new Map(decisions.map((decision) => [decision.id, decision.decision]));
+    return items.map((item) => {
+      const status = decisionMap.get(item.id) ?? "pending";
+      return { ...item, approvalStatus: status, editable: status === "approved" };
+    });
+  };
+
+  return {
+    ...model,
+    pages: model.pages.map((page) => ({
+      ...page,
+      fields: apply(page.fields, manifest.fields)
+    })),
+    collections: apply(model.collections, manifest.collections),
+    safety: {
+      ...model.safety,
+      fieldsEditableByDefault: false
     }
   };
 }
