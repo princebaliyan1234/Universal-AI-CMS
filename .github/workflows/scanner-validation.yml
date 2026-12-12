@@ -29,7 +29,7 @@ jobs:
         run: npm run typecheck
 
       - name: Scan sample fixture
-        run: npm run scan -- --source packages/scanner/test/fixtures/sample-site --out /tmp/scanner-report.json
+        run: npm run scan -- --source test/fixtures/sample-site --out /tmp/scanner-report.json
 
       - name: Validate generated report
         run: |
