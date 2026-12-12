@@ -1,5 +1,5 @@
 import { parse } from "acorn";
-import type { DiscoveredJsData, JsonValue } from "../../content-schema/src/index.js";
+import type { DiscoveredJsData, InferredDataShape, InferredShapeField, InferredValueType, JsonValue } from "../../content-schema/src/index.js";
 
 type AstNode = {
   type: string;
@@ -164,6 +164,104 @@ function classifyData(
   };
 }
 
+
+function valueType(node: AstNode): InferredValueType {
+  if (node.type === "Literal") {
+    if (node.value === null) return "null";
+    if (typeof node.value === "string") return "string";
+    if (typeof node.value === "number") return "number";
+    if (typeof node.value === "boolean") return "boolean";
+  }
+  if (node.type === "TemplateLiteral") return "string";
+  if (node.type === "ArrayExpression") return "array";
+  if (node.type === "ObjectExpression") return "object";
+  if (node.type === "UnaryExpression") return "number";
+  return "unknown";
+}
+
+function objectPropertyNodes(node: AstNode): Array<{ name: string; value: AstNode }> {
+  if (node.type !== "ObjectExpression" || !Array.isArray(node.properties)) return [];
+  const result: Array<{ name: string; value: AstNode }> = [];
+  for (const raw of node.properties) {
+    if (!isNode(raw) || raw.type !== "Property" || raw.kind !== "init" || raw.computed === true) continue;
+    const name = propertyName(raw);
+    const value = raw.value;
+    if (name && isNode(value)) result.push({ name, value });
+  }
+  return result;
+}
+
+function inferFieldsFromObjects(objects: AstNode[], depth: number): InferredShapeField[] {
+  const names = new Set<string>();
+  const rows = objects.map(objectPropertyNodes);
+  for (const row of rows) for (const field of row) names.add(field.name);
+
+  return [...names].sort().map((name) => {
+    const values = rows.flatMap((row) => row.filter((field) => field.name === name).map((field) => field.value));
+    const types = [...new Set(values.map(valueType))].sort() as InferredValueType[];
+    const field: InferredShapeField = {
+      name,
+      types,
+      optional: values.length < objects.length,
+      occurrences: values.length
+    };
+    if (depth < 8 && values.length > 0 && values.every((value) => value.type === "ObjectExpression")) {
+      field.properties = inferFieldsFromObjects(values, depth + 1);
+    }
+    if (depth < 8 && values.length > 0 && values.every((value) => value.type === "ArrayExpression")) {
+      const elements = values.flatMap((value) =>
+        Array.isArray(value.elements) ? value.elements.filter(isNode) : []
+      );
+      if (elements.length > 0 && elements.every((element) => element.type === "ObjectExpression")) {
+        field.items = inferFieldsFromObjects(elements, depth + 1);
+      } else if (elements.length > 0) {
+        field.items = [{
+          name: "value",
+          types: [...new Set(elements.map(valueType))].sort() as InferredValueType[],
+          optional: false,
+          occurrences: elements.length
+        }];
+      }
+    }
+    return field;
+  });
+}
+
+/**
+ * Infers structure only: names, types, optionality and nesting.
+ * It deliberately does not copy literal values into the inferred schema.
+ */
+function inferDataShape(node: AstNode): InferredDataShape {
+  if (node.type === "ArrayExpression" && Array.isArray(node.elements)) {
+    const elements = node.elements.filter(isNode);
+    if (elements.length > 0 && elements.every((item) => item.type === "ObjectExpression")) {
+      return { kind: "array", recordCount: elements.length, items: inferFieldsFromObjects(elements, 0) };
+    }
+    return {
+      kind: "array",
+      recordCount: elements.length,
+      items: [{
+        name: "value",
+        types: [...new Set(elements.map(valueType))].sort() as InferredValueType[],
+        optional: false,
+        occurrences: elements.length
+      }]
+    };
+  }
+
+  if (node.type === "ObjectExpression") {
+    const entries = objectPropertyNodes(node);
+    const values = entries.map((entry) => entry.value);
+    // A keyed object whose values are records is modelled as a collection of records.
+    if (values.length > 0 && values.every((value) => value.type === "ObjectExpression")) {
+      return { kind: "object", recordCount: values.length, properties: inferFieldsFromObjects(values, 0) };
+    }
+    return { kind: "object", recordCount: 1, properties: inferFieldsFromObjects([node], 0) };
+  }
+
+  return { kind: "unknown", recordCount: 0 };
+}
+
 function makeDiscovery(
   file: string,
   name: string,
@@ -207,6 +305,7 @@ function makeDiscovery(
     itemCount,
     keys,
     preview,
+    shape: inferDataShape(valueNode),
     source: {
       file,
       line: location?.line ?? 1,
