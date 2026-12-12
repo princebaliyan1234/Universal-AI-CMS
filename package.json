@@ -8,6 +8,7 @@
     "packages/scanner"
   ],
   "scripts": {
-    "scan": "npm run scan --workspace @universal-ai-cms/scanner --"
+    "scan": "npm run scan --workspace @universal-ai-cms/scanner --",
+    "typecheck": "npm run typecheck --workspace @universal-ai-cms/scanner"
   }
 }
