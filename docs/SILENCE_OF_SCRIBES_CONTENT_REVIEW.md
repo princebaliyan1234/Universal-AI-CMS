@@ -4,7 +4,7 @@ Review source: Scanner report and Content Model Builder output from the 12 Decem
 
 This document is a review recommendation, not an approval. Nothing in the generated proposal is enabled for editing until a human decision is added to an approval manifest.
 
-The latest generated proposal contains 110 distinct page-field proposals (after deduplicating repeated copies), 24 collection proposals, 1 separate asset-manifest proposal, and 2 excluded likely-configuration discoveries. All field and collection proposals remain pending.
+The latest generated proposal contains 110 distinct page-field proposals (after deduplicating repeated copies), 25 collection proposals, 1 separate asset-manifest proposal, and 2 excluded likely-configuration discoveries. All field and collection proposals remain pending.
 
 ## Page-level field candidates
 
