@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "tsx test/model-builder.test.ts"
+    "test": "tsx test/model-builder.test.ts",
+    "model": "tsx src/cli.ts"
   },
   "devDependencies": {
     "tsx": "^4.19.2",
