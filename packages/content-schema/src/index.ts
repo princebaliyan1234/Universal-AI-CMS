@@ -62,6 +62,8 @@ export interface DiscoveredJsData {
     end: number;
   };
   confidence: Confidence;
+  classification: "likely-content" | "likely-configuration" | "unknown";
+  classificationReason: string;
 }
 
 export interface SourceFileInventory {

@@ -39,6 +39,13 @@ function getText(node: NodeLike): string {
   return node.childNodes.map(getText).filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
 }
 
+// Script source must remain byte-for-byte text-equivalent: collapsing newlines
+// would let a // comment consume the rest of an inline script.
+function getRawText(node: NodeLike): string {
+  if (!node.childNodes?.length) return node.value ?? "";
+  return node.childNodes.map(getRawText).join("");
+}
+
 function walk(node: NodeLike, visit: (element: NodeLike) => void): void {
   if (isElement(node)) visit(node);
   for (const child of node.childNodes ?? []) walk(child, visit);
@@ -55,6 +62,56 @@ function selectorFor(node: NodeLike, index: number): string {
   return (node.tagName ?? "element") +
     (classes.length ? "." + classes.join(".") : "") +
     `:nth-of-type(${index + 1})`;
+}
+
+function elementSelector(node: NodeLike): string {
+  const id = getAttr(node, "id");
+  if (id) return `#${id}`;
+  const classes = getAttr(node, "class").split(/\s+/).filter(Boolean).sort().slice(0, 3);
+  return (node.tagName ?? "element") + (classes.length ? "." + classes.join(".") : "");
+}
+
+function discoverNestedRepeatedGroups(
+  section: NodeLike,
+  file: string,
+  sectionSelector: string
+): RepeatedGroup[] {
+  const found: RepeatedGroup[] = [];
+  const seen = new Set<string>();
+
+  function visit(parent: NodeLike, parentSelector: string): void {
+    const children = (parent.childNodes ?? []).filter(
+      (child) => isElement(child) && !["script", "style", "svg", "noscript"].includes(child.tagName ?? "")
+    );
+    const buckets = new Map<string, NodeLike[]>();
+
+    for (const child of children) {
+      const signature = elementSelector(child);
+      buckets.set(signature, [...(buckets.get(signature) ?? []), child]);
+    }
+
+    for (const [signature, items] of buckets) {
+      if (items.length < 3) continue;
+      const selector = parentSelector + " > " + signature;
+      if (seen.has(selector)) continue;
+      seen.add(selector);
+      found.push({
+        id: `${slug(file)}-${slug(sectionSelector)}-repeat-${slug(selector)}`,
+        page: file,
+        selector,
+        itemCount: items.length,
+        sampleLabels: items.slice(0, 3).map((item) => getText(item).slice(0, 100)),
+        confidence: "low"
+      });
+    }
+
+    for (const child of children) {
+      visit(child, parentSelector + " > " + elementSelector(child));
+    }
+  }
+
+  visit(section, sectionSelector);
+  return found;
 }
 
 async function inventoryFiles(root: string): Promise<SourceFileInventory> {
@@ -131,7 +188,7 @@ async function scanPage(root: string, file: string): Promise<{ page: DiscoveredP
     if (element.tagName !== "script" || getAttr(element, "src")) continue;
     const type = getAttr(element, "type").toLowerCase().trim();
     if (type && !["module", "text/javascript", "application/javascript"].includes(type)) continue;
-    const scriptSource = getText(element);
+    const scriptSource = getRawText(element);
     if (scriptSource.trim()) inlineScripts.push(scriptSource);
   }
 
@@ -206,25 +263,7 @@ async function scanPage(root: string, file: string): Promise<{ page: DiscoveredP
       candidates
     });
 
-    const directChildren = (section.childNodes ?? []).filter(isElement);
-    const buckets = new Map<string, NodeLike[]>();
-    for (const child of directChildren) {
-      const classNames = getAttr(child, "class").split(/\s+/).filter(Boolean).sort();
-      const signature = (child.tagName ?? "element") + "." + classNames.join(".");
-      buckets.set(signature, [...(buckets.get(signature) ?? []), child]);
-    }
-
-    for (const [signature, items] of buckets) {
-      if (items.length < 3) continue;
-      repeatedGroups.push({
-        id: `${slug(file)}-${slug(sectionSelector)}-repeat-${slug(signature)}`,
-        page: file,
-        selector: sectionSelector + " > " + signature,
-        itemCount: items.length,
-        sampleLabels: items.slice(0, 3).map((item) => getText(item).slice(0, 100)),
-        confidence: "low"
-      });
-    }
+    repeatedGroups.push(...discoverNestedRepeatedGroups(section, file, sectionSelector));
   }
 
   return {

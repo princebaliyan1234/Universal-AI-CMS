@@ -37,7 +37,9 @@ Scanner v1 will:
 - inventory HTML, JavaScript, and CSS files;
 - discover pages and likely sections;
 - extract candidate text, links, and images;
-- flag possible repeated sibling groups;
+- flag possible repeated sibling groups, including nested DOM collections;
+- preserve inline JavaScript comments and line breaks while extracting static data;
+- label JavaScript structures as likely content, likely configuration, or unknown for human review;
 - preserve source file and selector information;
 - report uncertainty and warnings.
 
