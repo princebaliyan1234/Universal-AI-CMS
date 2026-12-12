@@ -77,9 +77,7 @@ jobs:
           if (!Array.isArray(report.warnings)) throw new Error("Scanner warnings are missing");
 
           const structures = report.javascriptData;
-          console.log("Discovered structures:", structures.map((item) => ({ name: item.name, file: item.file, classification: item.classification })));
-          console.log("Scanner warnings:", report.warnings);
-          const covers = structures.find((item) => item.name === "COVERS" && item.file === "covers.html");
+          const covers = structures.find((item) => item.name === "COVERS" && item.file.startsWith("covers.html#inline-script"));
           if (!covers) throw new Error("The inline COVERS object in covers.html was not discovered");
           if (report.repeatedGroups.length < 1) throw new Error("No nested repeated groups were detected");
 
