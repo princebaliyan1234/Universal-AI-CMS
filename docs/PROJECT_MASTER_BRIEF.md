@@ -1,0 +1,247 @@
+# Universal AI CMS — Project Master Brief
+
+**Purpose:** Source-of-truth handoff document for continuing this project across chats and development sessions. Update the current status and decision log after meaningful changes.
+
+## 1. Vision
+
+Build a reusable CMS that connects to an existing website, inspects its source, discovers editable content and repeated structures, and proposes a visual editing interface. It should eventually support editing text, links, images, and collections; adding, deleting, duplicating, hiding, restoring, and reordering items; media management; drafts; preview; publishing; revisions; rollback; and optional AI assistance.
+
+The product must not be hardcoded for Silence of Scribes. Separate content editing from structural/code editing. Scanner and AI results are proposals; the owner approves the content model and publishing changes.
+
+## 2. Confirmed architecture: Hybrid CMS
+
+| Layer | Initial choice | Responsibility |
+|---|---|---|
+| Source and structure | GitHub | Code, schemas, scanner definitions, migrations, runtime and structural changes |
+| Content database | Neon PostgreSQL | Content, drafts, revisions, publication metadata |
+| Dashboard | React + TypeScript | Visual editing experience |
+| API | TypeScript HTTP API; Netlify Functions initially | Secure server-side operations |
+| Website integration | Vanilla JavaScript runtime/SDK | Apply published content snapshots to existing sites |
+| Media | S3-compatible storage; Cloudflare R2 candidate | Uploaded media |
+| AI | Provider-independent adapter | Optional discovery and editing assistance |
+| Hosting | Netlify initially | Existing site and initially dashboard/API |
+
+### Architecture rules
+
+- GitHub is not the live content database.
+- Use ordinary PostgreSQL and portable SQL; avoid unnecessary vendor-specific dependencies.
+- The website loads a versioned JSON snapshot rather than querying the database for every field.
+- Preserve a last-known-good snapshot for outages.
+- Keep JSON export, SQL export, and S3-compatible media portability in mind.
+- AI is optional; deterministic scanning works without an AI key.
+- Secrets stay server-side.
+- Read-only by default; never rewrite source automatically.
+- Do not promise that any provider remains free. Check current pricing when cost decisions arise.
+
+## 3. Repositories
+
+### Existing website
+https://github.com/princebaliyan1234/Silence_of_Scribes_Portfolio
+
+Live site: https://silenceofscribesauthorwebsite.netlify.app/
+
+This repository remains separate and must not be modified during Scanner v1. Future runtime integration requires explicit approval and testing.
+
+### CMS repository
+https://github.com/princebaliyan1234/Universal-AI-CMS
+
+This is the dedicated product repository. The corrected repository name is `Universal-AI-CMS`, default branch `main`. It was verified empty before initial setup. ChatGPT's GitHub integration and the CMS application's future GitHub authorization are separate systems.
+
+## 4. Intended repository structure
+
+```text
+Universal-AI-CMS/
+├── apps/
+│   ├── dashboard/             # React + TypeScript UI (later)
+│   ├── api/                    # TypeScript HTTP API (later)
+│   └── website-runtime/        # Vanilla JS SDK (later)
+├── packages/
+│   ├── scanner/                # Source scanner
+│   ├── content-schema/         # Shared schemas and validation
+│   ├── ai-engine/              # Provider-neutral AI adapter (later)
+│   ├── database/               # SQL schema and migrations (later)
+│   └── publishing/             # Snapshot generation (later)
+├── docs/
+│   ├── PROJECT_MASTER_BRIEF.md
+│   └── SCANNER_DESIGN.md
+└── package.json
+```
+
+This is a direction, not a reason to create every package now. Implement only what the current milestone needs.
+
+## 5. Existing website discovery
+
+The website was inspected read-only. Main pages observed:
+
+- `index.html`
+- `books.html`
+- `covers.html`
+- `contact.html`
+
+Shared scripts include `nav.js`, `images.js`, and `main.js`. Other observed files include `projects.js` and `contact-form.js`. The portfolio page contains substantial inline JavaScript and a `COVERS` data object.
+
+### Home page
+
+Observed areas:
+- `#hero`: hero text and buttons.
+- `#reviews`: testimonial marquee, entries mostly hardcoded in HTML.
+- `#work`: project marquee, items mostly hardcoded in HTML.
+- `#services`: seven service cards observed.
+- `#included`: comparison/deliverables content.
+- `#artist`: introduction, photo, and links.
+- `#faq`: FAQ entries using `<details>`.
+- Closing CTA section without an explicit ID observed.
+
+### Books page
+
+Observed classes include `.book-featured`, `.book-featured-cover`, `.book-featured-info`, `.book-status`, `.book-featured-title`, `.book-genres-row`, `.book-stats-row`, `.book-synopsis`, `.book-tags-row`, `.book-featured-actions`, and author bio classes.
+
+The featured title observed at the time was **Surviving in the Freezing Apocalypse with My Alpha**. Its displayed stats/status can change; re-read source before relying on them.
+
+### Portfolio page
+
+Tabs observed: `fantasy` (“Typographic Covers”) and `webnovel` (“Illustrations”). Panels include `fantasyGrid`, `fantasyDetail`, `webnovelGrid`, and `webnovelDetail`.
+
+The `COVERS` object contained 20 entries at inspection time:
+`battleGearTournament1`, `carioncraft`, `coldSteelMac`, `firstDate`, `pirateArchmage`, `lapsedLease`, `soldierSystem`, `talentless`, `firefliesOfDawn1`, `curseOfGoldenSoul1`, `queenShadows1`, `poisonedIce1`, `redVoid1`, `vxv1`, `endWorld2`, `godsBlessing1`, `angelOfDarkness1`, `levelUpSleep1`, `limitBreaker1`, `demonicStreamer2`.
+
+A cover item typically has `tag`, `title`, `desc`, `fiverr`, and `versions`; optional properties include `link` and `review`. Versions are nested objects such as `{ key, label }`, sometimes with wide/spread alternatives. Preserve this nested model; do not flatten it into unrelated text fields.
+
+Gallery behavior includes card selection, detail rendering, version switching, hash-based opening, lightbox, async image preloading, animations, and layout logic. Preserve these behaviors during future integration.
+
+### Images and projects
+
+`images.js` contains an image registry with keys for the logo, author avatar, book cover, portfolio covers, and some spread versions. Re-read the file for the current exact key list.
+
+`projects.js` contains project data with properties observed as `imgKey`, `tag`, `title`, `desc`, `link`, and `linkText`. Treat it as a potential collection, but inspect the complete current shape and compare it with homepage hardcoded markup before deciding the source of truth.
+
+### Contact page
+
+The contact page contains social links and a form with ID `contactForm`, fields `name`, `email`, `subject`, `message`, and a `copyBtn`. Form behavior is handled by `contact-form.js`. Do not treat form controls as ordinary content or break submission, validation, or copy behavior.
+
+## 6. Milestones
+
+### M1 — Scanner v1
+- Read source files from a directory; GitHub ingestion can be added after local scanner behavior is tested.
+- Inventory HTML, JS, and CSS.
+- Parse HTML structurally.
+- Discover pages, sections, text, links, and image candidates.
+- Detect likely repeated sibling patterns conservatively.
+- Later in M1, analyze JavaScript AST to identify data-driven content such as `COVERS` and `projects.js`.
+- Produce a versioned JSON report with source locations, confidence, and warnings.
+- Human approval before any proposed schema becomes editable.
+- No database writes, automatic source rewrites, or publishing.
+
+**M1 acceptance:** scan the existing site read-only; report pages, candidate fields, repeated patterns, and source inventory; never execute site JS; never fetch remote resources; never read secrets; write reports outside the source tree; valid versioned JSON.
+
+### M2 — CMS foundation
+Portable PostgreSQL schema/migrations, authentication, website/page records, approved schema, content records, drafts, revisions, and dynamic editing forms.
+
+### M3 — Visual management
+Hide/show/restore, create/duplicate/delete/reorder approved collection items, media library, replacement, live preview, nested collection support, and recoverable destructive actions.
+
+### M4 — Publishing
+Validate drafts, generate immutable versioned JSON snapshots, publish snapshots, add runtime SDK explicitly, last-known-good fallback, revision history, and rollback.
+
+### M5 — AI and universal connectors
+Provider-neutral AI adapter, human-reviewed AI suggestions, additional website/framework support, reusable connectors, onboarding, and safeguarded structural editing.
+
+## 7. Scanner design rules
+
+- Use an HTML parser, not regular expressions as the primary parser.
+- Candidate libraries to evaluate: `parse5` (HTML), `acorn` or `@babel/parser` (JavaScript AST), `postcss` (CSS), and `zod` (runtime validation).
+- Use the smallest dependency set needed for the current task.
+- Never execute untrusted source JavaScript.
+- Ignore dependency/build directories and secret-like files.
+- Record file paths and structural locators.
+- Repeated siblings are a clue, not proof of a collection.
+- Do not assume all text or images are editable.
+- Do not silently discard unsupported structures.
+- Scanner writes reports to a separate output location, never into the scanned website.
+- Report uncertainty rather than inventing a schema.
+
+## 8. Content and publishing model
+
+Keep separate:
+1. Discovered schema — scanner proposal.
+2. Approved schema — human-confirmed editable fields.
+3. Content records — editable values.
+4. Draft state — unpublished changes.
+5. Published snapshot — immutable version delivered to the site.
+
+Flow:
+
+```text
+Website source → Read-only scanner → Discovery report
+→ Human review → Approved schema → Draft editing
+→ Validation and preview → Versioned JSON snapshot
+→ Website runtime
+```
+
+Snapshots need schema and publication version IDs, validation, previous-version retention, rollback, cacheability, and portable JSON export. Never expose private drafts in the public snapshot.
+
+## 9. Security and authorization
+
+- The future CMS needs its own GitHub App/OAuth authorization; ChatGPT's GitHub connection does not authorize the CMS.
+- Prefer least-privilege GitHub App permissions.
+- Start with read-only access for scanning.
+- Request write permission only for a later approved workflow.
+- Show diffs and require confirmation before structural commits.
+- Never ask the owner to paste personal access tokens or secrets into chat.
+- Store credentials in server-side environment variables/secret storage.
+- Never commit `.env`, credentials, private keys, or tokens.
+- Keep development and production credentials separate.
+- Audit destructive actions and preserve revisions where practical.
+
+## 10. Collaboration rules
+
+1. Read this brief and inspect the current repository before continuing.
+2. Do not assume a previous chat's work exists; verify it.
+3. Inspect relevant files before editing.
+4. Work in small, testable milestones.
+5. Explain concepts before asking the owner to run commands or change code.
+6. Do not change locked architecture without explaining trade-offs and obtaining approval.
+7. Report exact files changed and actual test results.
+8. Do not modify the existing production website without explicit approval.
+9. Prefer manageable cloud/online workflows where practical.
+10. Never claim a commit, deployment, or test succeeded without confirmation.
+11. If permissions prevent a write, state the exact limitation and do not claim files were created.
+12. Keep this document updated after major decisions and milestones.
+
+## 11. Current status — 12 December 2026
+
+- [x] Hybrid architecture selected: Neon for live content, GitHub for code and structure.
+- [x] Existing website repository identified and inspected read-only at a high level.
+- [x] Main page structure and important JS data structures documented.
+- [x] Correct CMS repository created: `princebaliyan1234/Universal-AI-CMS`.
+- [x] Repository metadata verified; default branch is `main`.
+- [x] Repository was empty before initial setup.
+- [ ] Initial project files committed — verify current repo state.
+- [ ] Scanner v1 implemented and tested.
+- [ ] Scanner run against existing website source.
+- [ ] Discovery report reviewed and approved.
+- [ ] Database, dashboard, runtime, and publishing not yet implemented.
+
+A previous create-file attempt returned HTTP 403 (`Resource not accessible by integration`). A later connection check should verify whether write access now works. Never assume it has been resolved without a successful commit.
+
+## 12. Decision log
+
+| Decision | Status |
+|---|---|
+| Hybrid architecture | Confirmed |
+| Separate CMS repository | Confirmed |
+| Existing website remains separate | Confirmed |
+| React + TypeScript dashboard | Planned |
+| TypeScript HTTP API / Netlify Functions initially | Planned |
+| Neon PostgreSQL | Confirmed choice |
+| Cloudflare R2 / S3-compatible media | Candidate |
+| Vanilla JS runtime SDK | Planned |
+| Provider-neutral AI | Planned; provider undecided |
+| Deterministic read-only Scanner v1 | Confirmed direction |
+| CMS GitHub authorization | Not implemented |
+
+## 13. New-chat handoff prompt
+
+> This is the master brief for my Universal AI CMS project. Read it fully and treat it as the project's source of truth. Continue from the verified current status, not assumptions. First inspect the current GitHub repository and confirm what exists. Follow the architecture, safety rules, milestone order, and beginner-friendly workflow. Do not modify my existing website repository unless I explicitly approve it. Explain changes before making them and report only verified commits and test results.
+
+**Maintenance:** Update this document after every major architecture decision, completed milestone, repository restructure, or provider/stack change. Keep status factual and dated.
