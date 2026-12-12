@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { parse } from "parse5";
+import { analyzeJavaScript } from "./js-analysis.js";
 import type {
   ContentCandidate,
   DiscoveredPage,
@@ -242,6 +243,7 @@ async function main(): Promise<void> {
   const inventory = await inventoryFiles(sourceRoot);
   const pages: DiscoveredPage[] = [];
   const repeatedGroups: RepeatedGroup[] = [];
+  const javascriptData = [];
   const warnings: string[] = [];
 
   for (const file of inventory.html) {
@@ -254,6 +256,17 @@ async function main(): Promise<void> {
     }
   }
 
+  for (const file of inventory.javascript) {
+    try {
+      const source = await fs.readFile(path.join(sourceRoot, file), "utf8");
+      const result = analyzeJavaScript(source, file);
+      javascriptData.push(...result.discoveries);
+      if (result.warning) warnings.push(result.warning);
+    } catch (error) {
+      warnings.push(`Could not analyze JavaScript file ${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
   const report: ScanReport = {
     schemaVersion: "1.0",
     scannerVersion: "0.1.0",
@@ -261,6 +274,7 @@ async function main(): Promise<void> {
     sourceRoot,
     pages,
     repeatedGroups,
+    javascriptData,
     inventory,
     warnings
   };
@@ -271,6 +285,7 @@ async function main(): Promise<void> {
   console.log(`Scanned ${pages.length} HTML page(s).`);
   console.log(`Found ${pages.reduce((total, page) => total + page.sections.length, 0)} section(s).`);
   console.log(`Detected ${repeatedGroups.length} possible repeated group(s); these require review.`);
+  console.log(`Discovered ${javascriptData.length} static JavaScript data structure(s).`);
   console.log(`Report written to: ${outputPath}`);
 }
 
