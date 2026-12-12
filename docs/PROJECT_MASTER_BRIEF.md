@@ -26,6 +26,7 @@ The product must not be hardcoded for Silence of Scribes. Separate content editi
 - GitHub is not the live content database.
 - Use ordinary PostgreSQL and portable SQL; avoid unnecessary vendor-specific dependencies.
 - The website loads a versioned JSON snapshot rather than querying the database for every field.
+- Keep the content contract framework-independent. Vanilla JavaScript is the first adapter, not a required website stack. Framework-specific adapters (React, Next.js, Vue, etc.) and the generic HTTP/JSON API must consume the same versioned content contract.
 - Preserve a last-known-good snapshot for outages.
 - Keep JSON export, SQL export, and S3-compatible media portability in mind.
 - AI is optional; deterministic scanning works without an AI key.
@@ -126,7 +127,7 @@ Observed areas:
 - `#hero`: hero text and buttons.
 - `#reviews`: testimonial marquee, entries mostly hardcoded in HTML.
 - `#work`: project marquee, items mostly hardcoded in HTML.
-- `#services`: seven service cards observed.
+- `#services`: six repeated service cards confirmed by the read-only scanner.
 - `#included`: comparison/deliverables content.
 - `#artist`: introduction, photo, and links.
 - `#faq`: FAQ entries using `<details>`.
@@ -268,7 +269,18 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Real portfolio scan: 4 HTML pages, 16 sections, 8 JavaScript structures, 20 possible repeated groups, 0 scanner warnings.
 - [x] Portfolio source repository remained read-only and unchanged.
 
-### Maintenance and Content Model Builder — implemented on PR branch
+### Maintenance and Content Model Builder — merged to main (PR #2)
+- [x] PR #2 merged by the repository owner into `main` on 12 December 2026; merge commit `e13e933034accf575549ad5713c0c7b6fd0a7a79`.
+- [x] Node 24 workflow/dependency updates and Content Model Builder v1 are now part of `main`.
+
+### Approved initial Silence of Scribes content model — decision recorded 12 December 2026
+- [x] Owner approved Covers (including nested versions), Navigation, Services, Contact Channels, Testimonials, FAQs, Supported Platforms, Featured Covers, Service Comparison, and Book information.
+- [x] Hero Proof Images separately approved: ordered list of four references to existing COVERS records, with per-item alt text.
+- [x] Legacy `PROJECTS` data is outside the redesigned homepage scope and is planned for removal; the site profile excludes it if still present but does not require it to exist.
+- [x] Remaining model areas are deferred for later implementation, not abandoned.
+- [x] Approval means the future editing structure is accepted; it does not enable live editing, database writes, source modifications, or publishing.
+
+### Content Model Builder v1 — implemented on PR #2
 - [x] Workflow actions upgraded to Node.js 24-compatible releases: checkout v7, setup-node v7, upload-artifact v6.
 - [x] Workflow runtime set to Node.js 24; previous Node.js 20 / punycode / url.parse() deprecation warnings no longer appear.
 - [x] Added a separate model-builder workspace and shared proposed-model types.
@@ -282,20 +294,42 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Added tests for nested data preservation, configuration exclusion, duplicate candidate handling, approval/rejection, stale manifests, unknown IDs, duplicate IDs, and invalid decisions.
 - [x] Portfolio review recommendations documented in `docs/SILENCE_OF_SCRIBES_CONTENT_REVIEW.md`.
 - [x] Latest verified GitHub Actions [run #54](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942203026) passed on Node.js 24: scanner/model-builder typechecks, tests, sample scan, real portfolio scan, proposal generation, empty-manifest application, validation, and artifact upload.
-- [x] Latest real proposal: 16 page sections, 110 distinct page-field proposals after deduplication, 25 collection proposals, 1 asset-manifest proposal, and 2 excluded likely-configuration discoveries. Every field and collection remains pending.
-- [x] Latest artifact [16603067266](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942203026/artifacts/16603067266) contains the scan report, proposed model, empty approval template, and reviewed model with all proposals still pending.
+- [x] Latest real proposal: 16 page sections, 110 distinct page-field proposals after deduplication, 25 collection proposals, 1 asset-manifest proposal, and 2 excluded likely-configuration discoveries.
+- [x] PR #3 now adds stable unique IDs for repeated DOM proposals and rejects duplicate field/collection IDs before approval.
+- [x] The first-round profile approves 11 collection proposals (COVERS, LINKS, Services, Contact Channels, Testimonials, FAQs, Supported Platforms, Featured Covers, both Service Comparison lists, and Hero Proof Images), approves 6 Book-section fields, and excludes legacy `PROJECTS` if it is still present; the structure is optional because the owner is removing the old feature.
+- [x] The profile is exact-selector/source/count matched and bound to the scan report SHA-256. Unselected proposals remain pending. Legacy `PROJECTS` is optionally excluded if present; the profile remains valid when the owner removes it.
+- [x] The empty-manifest path is still tested separately; all proposals remain pending when no decisions are supplied.
+- [x] The Book genres, statistics, synopsis paragraphs, and tags are approved conceptually as nested Book fields but remain pending as repeated-DOM proposals until normalized into the Book schema. Hero Proof Images approved as an ordered list of four COVERS references with accessible alt text.
+- [x] Latest artifact [16604161743](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785/artifacts/16603679184) contains the scan report, proposed model, hash-bound approval manifest, empty reviewed model, and partially approved model.
+
+### Post-PR #2 work in progress — PR #3
+- [x] AST-based JavaScript structure inference added: field names, value type unions, optionality, occurrence counts, nested object properties, and array item shapes; literal content values are not copied into schema metadata.
+- [x] Inferred shapes are carried into proposed JavaScript collections.
+- [x] CI verifies the real 20-record COVERS object, nested versions.key / versions.label, and optional nested review.author / review.text.
+- [x] Model-builder tests cover nested and optional shape propagation.
+- [x] Scanner typecheck, model-builder typecheck/tests, regression fixture, real portfolio scan, model generation, validation, and artifact upload passed in run #67; scanner validation run #64 passed.
+- [x] Explicit report-hash-bound approval profile generated from verified IDs; 11 collection groups approved, 6 Book-section fields approved, and legacy `PROJECTS` excluded when present but optional after the owner's planned removal.
+- [x] Stable unique repeated-DOM proposal IDs, duplicate-ID guards, multi-page field-decision handling, and regression tests added.
+- [x] CI run [#88](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785) passed all steps, including empty-manifest safety, profile application, scope validation, and artifact upload; scanner validation run [#82](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944455501) passed.
+- [ ] Normalize Book genres, statistics, synopsis paragraphs, and tags into nested Book record fields instead of separate repeated-DOM collection proposals.
 
 ### Not implemented yet
 - Interactive dashboard approval UI.
-- User-confirmed approval decisions for the recommended Silence of Scribes model.
 - Full JavaScript source-value extraction beyond bounded scanner previews.
 - Stable reconciliation of field/collection IDs across changed scans; current approval manifests are protected by an exact report hash.
 - Neon persistence, authentication, dashboard, content editor, media upload, publishing, and website runtime.
 - Per-site private data repository automation and CMS-owned GitHub App/OAuth.
 
-**Current branch:** `maintenance-node24-content-model-builder` (PR #2 open; changes are not yet merged to `main`).
+**Current branch:** `feature/approved-content-model-and-deep-inference` (PR #3 open; do not merge until the owner reviews it).
 
-**Latest verified CI:** [run #49](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942034548) succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094/artifacts/16602997169) contains all four JSON files.
+**Latest verified CI:** [portfolio scan run #88](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785) and [scanner validation run #82](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944455501) both succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785/artifacts/16603679184) contains the report, proposal, approval manifest, empty-reviewed model, and approved-scope model.
+
+### Generic content model and mapping layer — in progress
+- [x] Added site-independent generic schema types for collections, nested fields, source bindings, site identity, and approval state.
+- [x] Added deterministic generic mapping that preserves each website's original collection/field names and source locators without guessing business semantics.
+- [x] Added unrelated fixture coverage for `CLIENT_STORIES` and `PHOTO_SESSIONS`, including nested optional fields and non-editable pending state.
+- [x] Documented the generic contract and the boundary between universal mapping and the Silence of Scribes-specific approval profile.
+- [x] GitHub Actions run [#112](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48946243556) passed scanner/model-builder typechecks, generic mapping tests, the read-only portfolio scan, approval-profile application, validation, and artifact upload.
 
 ## 13. Decision log
 
@@ -312,7 +346,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 | TypeScript HTTP API / Netlify Functions initially | Planned |
 | Neon PostgreSQL | Confirmed choice |
 | Cloudflare R2 / S3-compatible media | Candidate |
-| Vanilla JS runtime SDK | Planned |
+| Vanilla JS runtime SDK | First adapter planned; not a CMS-wide stack restriction |
 | Provider-neutral AI | Planned; provider undecided |
 | Deterministic read-only Scanner v1 | Confirmed direction |
 | CMS GitHub authorization | Not implemented |
@@ -322,3 +356,10 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 > This is the master brief for my Universal AI CMS project. Read it fully and treat it as the project's source of truth. Continue from the verified current status, not assumptions. First inspect the current GitHub repository and confirm what exists. Follow the architecture, safety rules, milestone order, and beginner-friendly workflow. Do not modify my existing website repository unless I explicitly approve it. Explain changes before making them and report only verified commits and test results.
 
 **Maintenance:** Update this document after every major architecture decision, completed milestone, repository restructure, or provider/stack change. Keep status factual and dated.
+
+### Hero Proof Images profile isolation
+- [x] Removed Hero Proof Images selector and `COVERS` relationship assumptions from the generic proposal builder.
+- [x] Added opt-in `applySilenceOfScribesContentProfile`; it checks the exact reviewed selector and four-item count before adding `coverRef` → `COVERS` and `altText`.
+- [x] CLI and CI explicitly select the Silence of Scribes profile for site-specific model outputs; generic proposals remain domain-agnostic.
+- [x] Tests confirm generic-builder isolation, site-profile enrichment, pending/non-editable safety, and fail-closed behavior when the expected group is absent.
+- [x] CI run [#118](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48946773519) passed all typechecks, tests, scans, profile applications, and validation.

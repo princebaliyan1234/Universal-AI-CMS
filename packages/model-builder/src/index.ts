@@ -11,6 +11,35 @@ function fieldId(page: string, sectionId: string, candidateId: string): string {
   return [page, sectionId, candidateId].join(":").replace(/[^a-z0-9:_-]/gi, "-");
 }
 
+// FNV-1a 64-bit gives repeated DOM groups a compact, deterministic ID based on
+// their complete source identity instead of a truncated selector slug.
+function stableHash(value: string): string {
+  let hash = 0xcbf29ce484222325n;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= BigInt(value.charCodeAt(index));
+    hash = BigInt.asUintN(64, hash * 0x100000001b3n);
+  }
+  return hash.toString(16).padStart(16, "0");
+}
+
+function repeatedGroupId(page: string, selector: string): string {
+  const pageSlug = page.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `dom-${pageSlug}-${stableHash(page + "\\0" + selector)}`;
+}
+
+function assertUniqueIds(ids: string[], kind: string): void {
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) throw new Error(`Duplicate ${kind} proposal ID: ${id}`);
+    seen.add(id);
+  }
+}
+
+function assertUniqueProposalIds(model: ProposedContentModel): void {
+  assertUniqueIds(model.pages.flatMap((page) => page.fields.map((field) => field.id)), "field");
+  assertUniqueIds(model.collections.map((collection) => collection.id), "collection");
+}
+
 /**
  * Converts scanner discoveries into a review-only model proposal.
  * It never enables editing and never copies likely configuration into the model.
@@ -80,6 +109,7 @@ export function buildProposedContentModel(
       itemCount: item.itemCount,
       samplePreview: item.preview,
       previewIsPartial: true,
+      inferredShape: item.shape,
       source: {
         file: item.file,
         variable: item.name,
@@ -96,7 +126,7 @@ export function buildProposedContentModel(
     }));
 
   const repeatedCollections: ProposedCollection[] = report.repeatedGroups.map((group) => ({
-    id: group.id,
+    id: repeatedGroupId(group.page, group.selector),
     name: group.selector,
     sourceKind: "repeated-dom-group",
     itemCount: group.itemCount,
@@ -113,7 +143,7 @@ export function buildProposedContentModel(
     reviewNote: "Repeated markup is only a visual-pattern hint. Confirm that these items form a real content collection rather than duplicated layout or controls."
   }));
 
-  return {
+  const model: ProposedContentModel = {
     modelVersion: "1.0",
     sourceReportVersion: report.schemaVersion,
     sourceReportHash,
@@ -128,16 +158,127 @@ export function buildProposedContentModel(
       websiteSourceModified: false
     }
   };
+  assertUniqueProposalIds(model);
+  return model;
 }
 
 /**
  * Applies explicit human decisions to an existing proposal.
  * Unknown IDs, duplicate decisions, and stale report hashes are rejected.
  */
+
+/** Optional site-specific exclusion: redesigned sites may have removed legacy Projects data. */
+export function findLegacyProjectsForRejection(model: ProposedContentModel): ProposedCollection[] {
+  const matches = model.collections.filter((item) =>
+    item.name === "PROJECTS" && item.source.variable === "PROJECTS" &&
+    item.source.file === "projects.js"
+  );
+  if (matches.length > 1) {
+    throw new Error("Multiple legacy PROJECTS structures were found; review the site-specific profile.");
+  }
+  return matches;
+}
+
+/**
+ * Applies reviewed, website-specific semantics to the generic proposal.
+ * This profile is deliberately separate from buildProposedContentModel so the
+ * universal builder never assumes Silence of Scribes selectors or collections.
+ */
+export function applySilenceOfScribesContentProfile(model: ProposedContentModel): ProposedContentModel {
+  const selector = "#hero > div.container.home-hero-inner > div.home-hero-text > div.fade-in.home-proof > div.home-proof-covers > img";
+  const matches = model.collections.filter((item) =>
+    item.sourceKind === "repeated-dom-group" &&
+    item.source.file === "index.html" &&
+    item.source.selector === selector &&
+    item.itemCount === 4
+  );
+  if (matches.length !== 1) {
+    throw new Error(`Silence of Scribes profile requires exactly one Hero Proof Images group with count 4; found ${matches.length}.`);
+  }
+  const target = matches[0];
+  return {
+    ...model,
+    collections: model.collections.map((item) => item.id !== target.id ? item : ({
+      ...item,
+      inferredShape: {
+        kind: "array",
+        recordCount: 4,
+        items: [
+          { name: "coverRef", types: ["string"], optional: false, occurrences: 4, referenceTo: "COVERS" },
+          { name: "altText", types: ["string"], optional: false, occurrences: 4 }
+        ]
+      },
+      reviewNote: "Silence of Scribes-specific ordered hero proof list. Each item references an existing COVERS record by its stable key and provides accessible alt text. Array order controls display order; images resolve through the referenced cover's media/version data."
+    }))
+  };
+}
+
+/**
+ * Builds the explicit first-round approval manifest for the owner's approved
+ * Silence of Scribes scope. Every match is exact and count-checked; missing or
+ * ambiguous discoveries fail closed. Unselected proposals remain pending.
+ */
+export function createSilenceOfScribesApprovalManifest(
+  model: ProposedContentModel
+): ContentModelApprovalManifest {
+  model = applySilenceOfScribesContentProfile(model);
+  const approvedSpecs = [
+    { name: "COVERS", sourceKind: "javascript-object", variable: "COVERS", filePrefix: "covers.html#inline-script", count: 20 },
+    { name: "LINKS", sourceKind: "javascript-array", variable: "LINKS", filePrefix: "nav.js", count: 4 },
+    { name: "#services > div.container > div.home-deliver-grid > article.home-deliver", sourceKind: "repeated-dom-group", selector: "#services > div.container > div.home-deliver-grid > article.home-deliver", file: "index.html", count: 6 },
+    { name: "section.contact-section:nth-of-type(2) > div.container > div.contact-grid > div.contact-info > div.contact-details > a.contact-item.contact-item-link.glass-card", sourceKind: "repeated-dom-group", selector: "section.contact-section:nth-of-type(2) > div.container > div.contact-grid > div.contact-info > div.contact-details > a.contact-item.contact-item-link.glass-card", file: "contact.html", count: 4 },
+    { name: "#reviews > div.home-marquee.home-marquee-reviews > div.home-marquee-track > div.home-marquee-set > figure.home-glass", sourceKind: "repeated-dom-group", selector: "#reviews > div.home-marquee.home-marquee-reviews > div.home-marquee-track > div.home-marquee-set > figure.home-glass", file: "index.html", count: 3 },
+    { name: "#hero > div.container.home-hero-inner > div.home-hero-text > div.fade-in.home-proof > div.home-proof-covers > img", sourceKind: "repeated-dom-group", selector: "#hero > div.container.home-hero-inner > div.home-hero-text > div.fade-in.home-proof > div.home-proof-covers > img", file: "index.html", count: 4 },
+    { name: "#faq > div.container.home-faq-wrap > div.home-faq > details", sourceKind: "repeated-dom-group", selector: "#faq > div.container.home-faq-wrap > div.home-faq > details", file: "index.html", count: 6 },
+    { name: "#hero > div.home-platforms > div.home-marquee.home-marquee-platforms > div.home-marquee-track > div.home-marquee-set > span.home-platform", sourceKind: "repeated-dom-group", selector: "#hero > div.home-platforms > div.home-marquee.home-marquee-platforms > div.home-marquee-track > div.home-marquee-set > span.home-platform", file: "index.html", count: 4 },
+    { name: "#work > div.home-covers-marquee.home-marquee > div.home-marquee-track > div.home-marquee-set > a.home-cover", sourceKind: "repeated-dom-group", selector: "#work > div.home-covers-marquee.home-marquee > div.home-marquee-track > div.home-marquee-set > a.home-cover", file: "index.html", count: 6 },
+    { name: "#included > div.container > div.home-compare > div.home-compare-col.is-ours > ul > li", sourceKind: "repeated-dom-group", selector: "#included > div.container > div.home-compare > div.home-compare-col.is-ours > ul > li", file: "index.html", count: 7 },
+    { name: "#included > div.container > div.home-compare > div.home-compare-col.is-others > ul > li", sourceKind: "repeated-dom-group", selector: "#included > div.container > div.home-compare > div.home-compare-col.is-others > ul > li", file: "index.html", count: 7 }
+  ] as const;
+
+  const approvedCollections: string[] = [];
+  for (const spec of approvedSpecs) {
+    const matches = model.collections.filter((item) => {
+      if (item.sourceKind !== spec.sourceKind || item.itemCount !== spec.count) return false;
+      if (spec.sourceKind === "javascript-object" || spec.sourceKind === "javascript-array") {
+        return item.name === spec.name && item.source.variable === spec.variable &&
+          item.source.file?.startsWith(spec.filePrefix);
+      }
+      return item.name === spec.name && item.source.selector === spec.selector &&
+        item.source.file === spec.file;
+    });
+    if (matches.length !== 1) {
+      throw new Error(`Approved scope requires exactly one ${spec.name} proposal with count ${spec.count}; found ${matches.length}.`);
+    }
+    approvedCollections.push(matches[0].id);
+  }
+
+  const bookSections = model.pages.filter((page) =>
+    page.page === "books.html" && page.selector === "section.books-section:nth-of-type(2)"
+  );
+  if (bookSections.length !== 1 || bookSections[0].fields.length < 1) {
+    throw new Error("Approved Book information section was not found unambiguously.");
+  }
+  const bookFieldIds = bookSections[0].fields.map((field) => field.id);
+
+  const rejectedCollections = findLegacyProjectsForRejection(model);
+
+  return {
+    manifestVersion: "1.0",
+    sourceReportHash: model.sourceReportHash,
+    fields: bookFieldIds.map((id) => ({ id, decision: "approved" as const })),
+    collections: [
+      ...approvedCollections.map((id) => ({ id, decision: "approved" as const })),
+      ...rejectedCollections.map((item) => ({ id: item.id, decision: "rejected" as const }))
+    ]
+  };
+}
+
 export function applyApprovalDecisions(
   model: ProposedContentModel,
   manifest: ContentModelApprovalManifest
 ): ProposedContentModel {
+  assertUniqueProposalIds(model);
   if (manifest.manifestVersion !== "1.0") {
     throw new Error("Unsupported approval manifest version.");
   }
@@ -160,6 +301,12 @@ export function applyApprovalDecisions(
   };
   validateDecisions(manifest.fields);
   validateDecisions(manifest.collections);
+  const knownFieldIds = new Set(model.pages.flatMap((page) => page.fields.map((field) => field.id)));
+  for (const decision of manifest.fields) {
+    if (!knownFieldIds.has(decision.id)) {
+      throw new Error(`Approval decision references unknown ID: ${decision.id}`);
+    }
+  }
 
   const apply = <T extends { id: string; approvalStatus: "pending" | "approved" | "rejected"; editable: boolean }>(
     items: T[],
@@ -187,10 +334,14 @@ export function applyApprovalDecisions(
 
   return {
     ...model,
-    pages: model.pages.map((page) => ({
-      ...page,
-      fields: apply(page.fields, manifest.fields)
-    })),
+    pages: model.pages.map((page) => {
+      const pageFieldIds = new Set(page.fields.map((field) => field.id));
+      const pageDecisions = manifest.fields.filter((decision) => pageFieldIds.has(decision.id));
+      return {
+        ...page,
+        fields: apply(page.fields, pageDecisions)
+      };
+    }),
     collections: apply(model.collections, manifest.collections),
     safety: {
       ...model.safety,
