@@ -101,6 +101,21 @@ jobs:
             }
           }
 
+          const portfolioIndex = fs.readFileSync("../portfolio-source/index.html", "utf8");
+          const portfolioCovers = fs.readFileSync("../portfolio-source/covers.html", "utf8");
+          const proofMarkup = portfolioIndex.match(/<div class="home-proof-covers">([\\s\\S]*?)<\\/div>/);
+          if (!proofMarkup) throw new Error("Hero proof image markup was not found in the portfolio source");
+          const proofItems = [...proofMarkup[1].matchAll(/<img\\b[^>]*data-img="([^"]+)"[^>]*alt="([^"]*)"[^>]*>/g)];
+          if (proofItems.length !== 4) throw new Error("Expected exactly four hero proof images in the source");
+          const proofKeys = proofItems.map((match) => match[1]);
+          if (new Set(proofKeys).size !== 4) throw new Error("Hero proof image cover references must be unique");
+          for (const match of proofItems) {
+            if (!match[2].trim()) throw new Error("Every hero proof image must have accessible alt text");
+            if (!new RegExp("\\\\b" + match[1] + "\\\\s*:").test(portfolioCovers)) {
+              throw new Error("Hero proof image does not reference a known COVERS record: " + match[1]);
+            }
+          }
+
           const report = JSON.parse(fs.readFileSync("scan-output/portfolio-report.json", "utf8"));
           const model = JSON.parse(fs.readFileSync("scan-output/content-model.json", "utf8"));
           const manifest = JSON.parse(fs.readFileSync("scan-output/content-model-approvals.json", "utf8"));
