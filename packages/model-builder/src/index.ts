@@ -166,6 +166,72 @@ export function buildProposedContentModel(
  * Applies explicit human decisions to an existing proposal.
  * Unknown IDs, duplicate decisions, and stale report hashes are rejected.
  */
+
+/**
+ * Builds the explicit first-round approval manifest for the owner's approved
+ * Silence of Scribes scope. Every match is exact and count-checked; missing or
+ * ambiguous discoveries fail closed. Unselected proposals remain pending.
+ */
+export function createSilenceOfScribesApprovalManifest(
+  model: ProposedContentModel
+): ContentModelApprovalManifest {
+  const approvedSpecs = [
+    { name: "COVERS", sourceKind: "javascript-object", variable: "COVERS", filePrefix: "covers.html#inline-script", count: 20 },
+    { name: "LINKS", sourceKind: "javascript-array", variable: "LINKS", filePrefix: "nav.js", count: 4 },
+    { name: "#services > div.container > div.home-deliver-grid > article.home-deliver", sourceKind: "repeated-dom-group", selector: "#services > div.container > div.home-deliver-grid > article.home-deliver", file: "index.html", count: 6 },
+    { name: "section.contact-section:nth-of-type(2) > div.container > div.contact-grid > div.contact-info > div.contact-details > a.contact-item.contact-item-link.glass-card", sourceKind: "repeated-dom-group", selector: "section.contact-section:nth-of-type(2) > div.container > div.contact-grid > div.contact-info > div.contact-details > a.contact-item.contact-item-link.glass-card", file: "contact.html", count: 4 },
+    { name: "#reviews > div.home-marquee.home-marquee-reviews > div.home-marquee-track > div.home-marquee-set > figure.home-glass", sourceKind: "repeated-dom-group", selector: "#reviews > div.home-marquee.home-marquee-reviews > div.home-marquee-track > div.home-marquee-set > figure.home-glass", file: "index.html", count: 3 },
+    { name: "#faq > div.container.home-faq-wrap > div.home-faq > details", sourceKind: "repeated-dom-group", selector: "#faq > div.container.home-faq-wrap > div.home-faq > details", file: "index.html", count: 6 },
+    { name: "#hero > div.home-platforms > div.home-marquee.home-marquee-platforms > div.home-marquee-track > div.home-marquee-set > span.home-platform", sourceKind: "repeated-dom-group", selector: "#hero > div.home-platforms > div.home-marquee.home-marquee-platforms > div.home-marquee-track > div.home-marquee-set > span.home-platform", file: "index.html", count: 4 },
+    { name: "#work > div.home-covers-marquee.home-marquee > div.home-marquee-track > div.home-marquee-set > a.home-cover", sourceKind: "repeated-dom-group", selector: "#work > div.home-covers-marquee.home-marquee > div.home-marquee-track > div.home-marquee-set > a.home-cover", file: "index.html", count: 6 },
+    { name: "#included > div.container > div.home-compare > div.home-compare-col.is-ours > ul > li", sourceKind: "repeated-dom-group", selector: "#included > div.container > div.home-compare > div.home-compare-col.is-ours > ul > li", file: "index.html", count: 7 },
+    { name: "#included > div.container > div.home-compare > div.home-compare-col.is-others > ul > li", sourceKind: "repeated-dom-group", selector: "#included > div.container > div.home-compare > div.home-compare-col.is-others > ul > li", file: "index.html", count: 7 }
+  ] as const;
+
+  const approvedCollections: string[] = [];
+  for (const spec of approvedSpecs) {
+    const matches = model.collections.filter((item) => {
+      if (item.sourceKind !== spec.sourceKind || item.itemCount !== spec.count) return false;
+      if (spec.sourceKind === "javascript-object" || spec.sourceKind === "javascript-array") {
+        return item.name === spec.name && item.source.variable === spec.variable &&
+          item.source.file?.startsWith(spec.filePrefix);
+      }
+      return item.name === spec.name && item.source.selector === spec.selector &&
+        item.source.file === spec.file;
+    });
+    if (matches.length !== 1) {
+      throw new Error(`Approved scope requires exactly one ${spec.name} proposal with count ${spec.count}; found ${matches.length}.`);
+    }
+    approvedCollections.push(matches[0].id);
+  }
+
+  const bookSections = model.pages.filter((page) =>
+    page.page === "books.html" && page.selector === "section.books-section:nth-of-type(2)"
+  );
+  if (bookSections.length !== 1 || bookSections[0].fields.length < 1) {
+    throw new Error("Approved Book information section was not found unambiguously.");
+  }
+  const bookFieldIds = bookSections[0].fields.map((field) => field.id);
+
+  const rejectedCollections = model.collections.filter((item) =>
+    item.name === "PROJECTS" && item.source.variable === "PROJECTS" &&
+    item.source.file === "projects.js"
+  );
+  if (rejectedCollections.length !== 1) {
+    throw new Error("The excluded dormant PROJECTS structure was not found unambiguously.");
+  }
+
+  return {
+    manifestVersion: "1.0",
+    sourceReportHash: model.sourceReportHash,
+    fields: bookFieldIds.map((id) => ({ id, decision: "approved" as const })),
+    collections: [
+      ...approvedCollections.map((id) => ({ id, decision: "approved" as const })),
+      ...rejectedCollections.map((item) => ({ id: item.id, decision: "rejected" as const }))
+    ]
+  };
+}
+
 export function applyApprovalDecisions(
   model: ProposedContentModel,
   manifest: ContentModelApprovalManifest
