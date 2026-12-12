@@ -166,13 +166,13 @@ The contact page contains social links and a form with ID `contactForm`, fields 
 - Inventory HTML, JS, and CSS.
 - Parse HTML structurally.
 - Discover pages, sections, text, links, and image candidates.
-- Detect likely repeated sibling patterns conservatively.
-- Later in M1, analyze JavaScript AST to identify data-driven content such as `COVERS` and `projects.js`.
+- Detect likely repeated sibling patterns at nested DOM levels, with low confidence and human review.
+- Analyze JavaScript AST to identify data-driven content such as inline `COVERS`, `IMAGES`, `LINKS`, and `projects.js`; preserve inline script comments and line breaks.\n- Add cautious likely-content / likely-configuration / unknown classification to discovered structures.
 - Produce a versioned JSON report with source locations, confidence, and warnings.
 - Human approval before any proposed schema becomes editable.
 - No database writes, automatic source rewrites, or publishing.
 
-**M1 acceptance:** scan the existing site read-only; report pages, candidate fields, repeated patterns, and source inventory; never execute site JS; never fetch remote resources; never read secrets; write reports outside the source tree; valid versioned JSON.
+**M1 acceptance:** scan the existing site read-only; report pages, candidate fields, nested repeated patterns, static JavaScript structures, classifications, and source inventory; never execute site JS; never fetch remote resources; never read secrets; write reports outside the source tree; valid versioned JSON.\n\n**Scanner v1 verification (12 December 2026):** GitHub Actions run [48939710009](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48939710009) passed typecheck, inline-script regression fixture, real portfolio scan, validation, and artifact upload. The scan found 4 HTML pages, 16 sections, 8 static JavaScript structures (including the 20-entry `COVERS` object), 19 possible nested repeated groups, and 0 scanner warnings. The portfolio source repository was checked out read-only and was not modified. Repeated groups and content classifications remain proposals for review.
 
 ### M2 — CMS foundation
 Portable PostgreSQL schema/migrations, authentication, website/page records, approved schema, content records, drafts, revisions, and dynamic editing forms.
