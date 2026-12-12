@@ -11,6 +11,35 @@ function fieldId(page: string, sectionId: string, candidateId: string): string {
   return [page, sectionId, candidateId].join(":").replace(/[^a-z0-9:_-]/gi, "-");
 }
 
+// FNV-1a 64-bit gives repeated DOM groups a compact, deterministic ID based on
+// their complete source identity instead of a truncated selector slug.
+function stableHash(value: string): string {
+  let hash = 0xcbf29ce484222325n;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= BigInt(value.charCodeAt(index));
+    hash = BigInt.asUintN(64, hash * 0x100000001b3n);
+  }
+  return hash.toString(16).padStart(16, "0");
+}
+
+function repeatedGroupId(page: string, selector: string): string {
+  const pageSlug = page.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `dom-${pageSlug}-${stableHash(page + "\\0" + selector)}`;
+}
+
+function assertUniqueIds(ids: string[], kind: string): void {
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) throw new Error(`Duplicate ${kind} proposal ID: ${id}`);
+    seen.add(id);
+  }
+}
+
+function assertUniqueProposalIds(model: ProposedContentModel): void {
+  assertUniqueIds(model.pages.flatMap((page) => page.fields.map((field) => field.id)), "field");
+  assertUniqueIds(model.collections.map((collection) => collection.id), "collection");
+}
+
 /**
  * Converts scanner discoveries into a review-only model proposal.
  * It never enables editing and never copies likely configuration into the model.
@@ -97,7 +126,7 @@ export function buildProposedContentModel(
     }));
 
   const repeatedCollections: ProposedCollection[] = report.repeatedGroups.map((group) => ({
-    id: group.id,
+    id: repeatedGroupId(group.page, group.selector),
     name: group.selector,
     sourceKind: "repeated-dom-group",
     itemCount: group.itemCount,
@@ -114,7 +143,7 @@ export function buildProposedContentModel(
     reviewNote: "Repeated markup is only a visual-pattern hint. Confirm that these items form a real content collection rather than duplicated layout or controls."
   }));
 
-  return {
+  const model: ProposedContentModel = {
     modelVersion: "1.0",
     sourceReportVersion: report.schemaVersion,
     sourceReportHash,
@@ -129,6 +158,8 @@ export function buildProposedContentModel(
       websiteSourceModified: false
     }
   };
+  assertUniqueProposalIds(model);
+  return model;
 }
 
 /**
@@ -139,6 +170,7 @@ export function applyApprovalDecisions(
   model: ProposedContentModel,
   manifest: ContentModelApprovalManifest
 ): ProposedContentModel {
+  assertUniqueProposalIds(model);
   if (manifest.manifestVersion !== "1.0") {
     throw new Error("Unsupported approval manifest version.");
   }
