@@ -111,6 +111,7 @@ jobs:
           const covers = structures.find((item) => item.name === "COVERS" && item.file.startsWith("covers.html#inline-script"));
           if (!covers) throw new Error("The inline COVERS object in covers.html was not discovered");
           if (report.repeatedGroups.length < 1) throw new Error("No nested repeated groups were detected");
+          if (!report.repeatedGroups.some((group) => group.selector.includes(".home-deliver"))) throw new Error("Service cards with visual modifier classes were not grouped");
           if (model.modelVersion !== "1.0") throw new Error("Unexpected content model version");
           if (manifest.sourceReportHash !== model.sourceReportHash) throw new Error("Approval manifest is not bound to the scanner report");
           if (reviewedModel.pages.some((page) => page.fields.some((field) => field.editable || field.approvalStatus !== "pending"))) throw new Error("Empty approval manifest unexpectedly enabled a field");
