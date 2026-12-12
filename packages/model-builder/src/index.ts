@@ -231,12 +231,14 @@ export function createSilenceOfScribesApprovalManifest(
   }
   const bookFieldIds = bookSections[0].fields.map((field) => field.id);
 
+  // Legacy project data may already have been removed from a redesigned site.
+  // If it is still present, reject it explicitly; its presence is never required.
   const rejectedCollections = model.collections.filter((item) =>
     item.name === "PROJECTS" && item.source.variable === "PROJECTS" &&
     item.source.file === "projects.js"
   );
-  if (rejectedCollections.length !== 1) {
-    throw new Error("The excluded dormant PROJECTS structure was not found unambiguously.");
+  if (rejectedCollections.length > 1) {
+    throw new Error("Multiple legacy PROJECTS structures were found; review the site-specific profile.");
   }
 
   return {
