@@ -166,7 +166,7 @@ assert.equal(model.excluded[0].name, "config");
 assert.equal(JSON.stringify(model).includes("must-not-leak"), false);
 assert.equal(model.safety.fieldsEditableByDefault, false);
 assert.equal(model.safety.websiteSourceModified, false);
-assert.throws(() => createSilenceOfScribesApprovalManifest(model), //Approved scope requires exactly one LINKS proposal//);
+assert.throws(() => createSilenceOfScribesApprovalManifest(model), /Approved scope requires exactly one LINKS proposal/);
 
 const approved = applyApprovalDecisions(model, {
   manifestVersion: "1.0",
