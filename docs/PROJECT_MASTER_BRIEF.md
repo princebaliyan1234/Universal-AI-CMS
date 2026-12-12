@@ -26,6 +26,7 @@ The product must not be hardcoded for Silence of Scribes. Separate content editi
 - GitHub is not the live content database.
 - Use ordinary PostgreSQL and portable SQL; avoid unnecessary vendor-specific dependencies.
 - The website loads a versioned JSON snapshot rather than querying the database for every field.
+- Keep the content contract framework-independent. Vanilla JavaScript is the first adapter, not a required website stack. Framework-specific adapters (React, Next.js, Vue, etc.) and the generic HTTP/JSON API must consume the same versioned content contract.
 - Preserve a last-known-good snapshot for outages.
 - Keep JSON export, SQL export, and S3-compatible media portability in mind.
 - AI is optional; deterministic scanning works without an AI key.
@@ -268,7 +269,18 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Real portfolio scan: 4 HTML pages, 16 sections, 8 JavaScript structures, 20 possible repeated groups, 0 scanner warnings.
 - [x] Portfolio source repository remained read-only and unchanged.
 
-### Maintenance and Content Model Builder — implemented on PR branch
+### Maintenance and Content Model Builder — merged to main (PR #2)
+- [x] PR #2 merged by the repository owner into `main` on 12 December 2026; merge commit `e13e933034accf575549ad5713c0c7b6fd0a7a79`.
+- [x] Node 24 workflow/dependency updates and Content Model Builder v1 are now part of `main`.
+
+### Approved initial Silence of Scribes content model — decision recorded 12 December 2026
+- [x] Owner approved Covers (including nested versions), Navigation, Services, Contact Channels, Testimonials, FAQs, Supported Platforms, Featured Covers, Service Comparison, and Book information.
+- [x] Hero Proof Images remain optional and are not approved for editing yet.
+- [x] `PROJECTS` remains excluded from the initial model because its homepage rendering target is absent.
+- [x] Remaining model areas are deferred for later implementation, not abandoned.
+- [x] Approval means the future editing structure is accepted; it does not enable live editing, database writes, source modifications, or publishing.
+
+### Content Model Builder v1 — implemented on PR #2
 - [x] Workflow actions upgraded to Node.js 24-compatible releases: checkout v7, setup-node v7, upload-artifact v6.
 - [x] Workflow runtime set to Node.js 24; previous Node.js 20 / punycode / url.parse() deprecation warnings no longer appear.
 - [x] Added a separate model-builder workspace and shared proposed-model types.
@@ -293,7 +305,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - Neon persistence, authentication, dashboard, content editor, media upload, publishing, and website runtime.
 - Per-site private data repository automation and CMS-owned GitHub App/OAuth.
 
-**Current branch:** `maintenance-node24-content-model-builder` (PR #2 open; changes are not yet merged to `main`).
+**Current branch at the time of this brief revision:** `feature/approved-content-model-and-deep-inference` (implementation in progress after PR #2 was merged).
 
 **Latest verified CI:** [run #49](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942034548) succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094/artifacts/16602997169) contains all four JSON files.
 
@@ -312,7 +324,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 | TypeScript HTTP API / Netlify Functions initially | Planned |
 | Neon PostgreSQL | Confirmed choice |
 | Cloudflare R2 / S3-compatible media | Candidate |
-| Vanilla JS runtime SDK | Planned |
+| Vanilla JS runtime SDK | First adapter planned; not a CMS-wide stack restriction |
 | Provider-neutral AI | Planned; provider undecided |
 | Deterministic read-only Scanner v1 | Confirmed direction |
 | CMS GitHub authorization | Not implemented |
