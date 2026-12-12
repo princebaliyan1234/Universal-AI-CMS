@@ -14,6 +14,21 @@ The first target is the **Silence of Scribes** website, but the scanner, schema,
 - **Media:** S3-compatible object storage; Cloudflare R2 is the initial candidate.
 - **AI:** provider-independent server-side adapter. Core scanning must work without AI.
 
+## Multi-website architecture and data separation
+
+This is the shared CMS engine repository. The intended product distribution model is:
+
+- **Shared CMS engine:** reusable scanner, dashboard, API, schemas, runtime, publishing engine, migrations, and integrations live here.
+- **Private website data repository:** each connected website has its own separate private repository for approved site configuration, content-model definitions, portable content exports, media manifests, published snapshot artifacts, and backup metadata.
+- **Website source repository:** the customer's original site code remains separate from the CMS engine and the CMS data repository.
+- **Neon PostgreSQL:** the operational database for active content, drafts, revisions, and publication metadata. Per-website Git repositories are for versioning, portability, and exports—not frequent live writes.
+
+Every site must be isolated by tenant/workspace and site identity, with server-side authorization on every operation. Private drafts and unpublished revisions must never be included in public website snapshots. Only explicitly approved content may be published.
+
+The future product must use its own GitHub App/OAuth authorization flow. A developer's ChatGPT GitHub connection does not authorize the CMS to access customer repositories. Start source-repository access as read-only and request write access only for explicitly approved workflows.
+
+**Licensing note:** this repository may be publicly visible, but public visibility does not grant an open-source licence. An explicit licence must be selected and added before the project is described as open source or offered for unrestricted reuse.
+
 ## Current milestone: Scanner v1
 
 Build a deterministic, read-only scanner that can inspect a website source directory and produce a JSON discovery report.
@@ -53,7 +68,7 @@ Only scaffold what the current milestone needs. Do not create empty applications
 
 ## Project source of truth
 
-Read [the Project Master Brief](docs/PROJECT_MASTER_BRIEF.md) before making architectural or implementation decisions. See [Scanner Design](docs/SCANNER_DESIGN.md) for the first milestone.
+Read [the Project Master Brief](docs/PROJECT_MASTER_BRIEF.md) before making architectural or implementation decisions. It records the public-engine/private-data-repository model and security boundaries. See [Scanner Design](docs/SCANNER_DESIGN.md) for the first milestone.
 
 ## Run the scanner (after installing dependencies)
 
