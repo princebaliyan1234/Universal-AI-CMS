@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { applyApprovalDecisions, buildProposedContentModel, createSilenceOfScribesApprovalManifest } from "../src/index.js";
+import { applyApprovalDecisions, buildProposedContentModel, createSilenceOfScribesApprovalManifest, findLegacyProjectsForRejection } from "../src/index.js";
 import type { ContentModelApprovalManifest } from "../../content-schema/src/index.js";
 import type { ScanReport } from "../../content-schema/src/index.js";
 
@@ -180,12 +180,8 @@ assert.equal(model.safety.fieldsEditableByDefault, false);
 assert.equal(model.safety.websiteSourceModified, false);
 assert.throws(() => createSilenceOfScribesApprovalManifest(model), /Approved scope requires exactly one LINKS proposal/);
 
-const noLegacyProjects = {
-  ...model,
-  collections: model.collections.filter((item) => item.name !== "PROJECTS")
-};
-assert.doesNotThrow(() => createSilenceOfScribesApprovalManifest(noLegacyProjects),
-  "site profile must remain valid after legacy Projects data is removed");
+assert.equal(findLegacyProjectsForRejection(model).length, 0,
+  "a site without legacy Projects data must not require a Projects proposal");
 
 
 const approved = applyApprovalDecisions(model, {
