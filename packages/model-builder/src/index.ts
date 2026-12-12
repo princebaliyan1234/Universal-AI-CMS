@@ -125,23 +125,40 @@ export function buildProposedContentModel(
         : "Unclassified application data. Review carefully; do not enable editing until its purpose and safety are confirmed."
     }));
 
-  const repeatedCollections: ProposedCollection[] = report.repeatedGroups.map((group) => ({
-    id: repeatedGroupId(group.page, group.selector),
-    name: group.selector,
-    sourceKind: "repeated-dom-group",
-    itemCount: group.itemCount,
-    samplePreview: group.sampleLabels,
-    previewIsPartial: true,
-    source: {
-      file: group.page,
-      selector: group.selector
-    },
-    classification: "unknown",
-    confidence: group.confidence,
-    approvalStatus: "pending",
-    editable: false,
-    reviewNote: "Repeated markup is only a visual-pattern hint. Confirm that these items form a real content collection rather than duplicated layout or controls."
-  }));
+  const heroProofSelector = "#hero > div.container.home-hero-inner > div.home-hero-text > div.fade-in.home-proof > div.home-proof-covers > img";
+  const repeatedCollections: ProposedCollection[] = report.repeatedGroups.map((group) => {
+    const isHeroProofImages = group.page === "index.html" &&
+      group.selector === heroProofSelector && group.itemCount === 4;
+    return {
+      id: repeatedGroupId(group.page, group.selector),
+      name: group.selector,
+      sourceKind: "repeated-dom-group",
+      itemCount: group.itemCount,
+      samplePreview: group.sampleLabels,
+      previewIsPartial: true,
+      ...(isHeroProofImages ? {
+        inferredShape: {
+          kind: "array" as const,
+          recordCount: 4,
+          items: [
+            { name: "coverRef", types: ["string" as const], optional: false, occurrences: 4, referenceTo: "COVERS" },
+            { name: "altText", types: ["string" as const], optional: false, occurrences: 4 }
+          ]
+        }
+      } : {}),
+      source: {
+        file: group.page,
+        selector: group.selector
+      },
+      classification: "unknown",
+      confidence: group.confidence,
+      approvalStatus: "pending",
+      editable: false,
+      reviewNote: isHeroProofImages
+        ? "Owner-managed ordered list of four hero proof items. Each item references an existing COVERS record by its stable key and may provide accessible alt text. Array order controls display order; images are resolved through the referenced cover's media/version data."
+        : "Repeated markup is only a visual-pattern hint. Confirm that these items form a real content collection rather than duplicated layout or controls."
+    };
+  });
 
   const model: ProposedContentModel = {
     modelVersion: "1.0",
@@ -181,6 +198,7 @@ export function createSilenceOfScribesApprovalManifest(
     { name: "#services > div.container > div.home-deliver-grid > article.home-deliver", sourceKind: "repeated-dom-group", selector: "#services > div.container > div.home-deliver-grid > article.home-deliver", file: "index.html", count: 6 },
     { name: "section.contact-section:nth-of-type(2) > div.container > div.contact-grid > div.contact-info > div.contact-details > a.contact-item.contact-item-link.glass-card", sourceKind: "repeated-dom-group", selector: "section.contact-section:nth-of-type(2) > div.container > div.contact-grid > div.contact-info > div.contact-details > a.contact-item.contact-item-link.glass-card", file: "contact.html", count: 4 },
     { name: "#reviews > div.home-marquee.home-marquee-reviews > div.home-marquee-track > div.home-marquee-set > figure.home-glass", sourceKind: "repeated-dom-group", selector: "#reviews > div.home-marquee.home-marquee-reviews > div.home-marquee-track > div.home-marquee-set > figure.home-glass", file: "index.html", count: 3 },
+    { name: "#hero > div.container.home-hero-inner > div.home-hero-text > div.fade-in.home-proof > div.home-proof-covers > img", sourceKind: "repeated-dom-group", selector: "#hero > div.container.home-hero-inner > div.home-hero-text > div.fade-in.home-proof > div.home-proof-covers > img", file: "index.html", count: 4 },
     { name: "#faq > div.container.home-faq-wrap > div.home-faq > details", sourceKind: "repeated-dom-group", selector: "#faq > div.container.home-faq-wrap > div.home-faq > details", file: "index.html", count: 6 },
     { name: "#hero > div.home-platforms > div.home-marquee.home-marquee-platforms > div.home-marquee-track > div.home-marquee-set > span.home-platform", sourceKind: "repeated-dom-group", selector: "#hero > div.home-platforms > div.home-marquee.home-marquee-platforms > div.home-marquee-track > div.home-marquee-set > span.home-platform", file: "index.html", count: 4 },
     { name: "#work > div.home-covers-marquee.home-marquee > div.home-marquee-track > div.home-marquee-set > a.home-cover", sourceKind: "repeated-dom-group", selector: "#work > div.home-covers-marquee.home-marquee > div.home-marquee-track > div.home-marquee-set > a.home-cover", file: "index.html", count: 6 },
