@@ -24,7 +24,7 @@ Output: a versioned JSON report containing:
 3. Parse HTML structurally.
 4. Identify semantic sections and likely content containers.
 5. Extract candidate headings, paragraphs, list text, buttons, links, and images, recording a unique structural selector for each candidate.
-6. Detect repeated sibling patterns at nested DOM levels conservatively, retaining low confidence until reviewed.
+6. Detect repeated sibling patterns at nested DOM levels conservatively, retaining low confidence until reviewed. Ignore known visual-only stagger and layout modifiers (for example, animation delay classes) so semantically identical cards can still be grouped.
 7. Extract inline script source without normalizing whitespace or comments, then parse JavaScript with Acorn without executing it.
 8. Discover object/array initializers and simple object/array assignments.
 9. Extract only statically knowable literal values into a bounded preview; dynamic expressions are omitted.
