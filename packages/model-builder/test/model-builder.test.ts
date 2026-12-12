@@ -53,6 +53,26 @@ const report: ScanReport = {
         versions: [{ key: "front", label: "Front" }, { key: "spread", label: "Spread" }]
       }
     },
+    ,shape: {
+      kind: "object",
+      recordCount: 20,
+      properties: [
+        { name: "title", types: ["string"], optional: false, occurrences: 20 },
+        { name: "review", types: ["object"], optional: true, occurrences: 4,
+          properties: [
+            { name: "author", types: ["string"], optional: false, occurrences: 4 },
+            { name: "text", types: ["string"], optional: false, occurrences: 4 }
+          ]
+        },
+        { name: "versions", types: ["array"], optional: false, occurrences: 20,
+          items: [
+            { name: "key", types: ["string"], optional: false, occurrences: 24 },
+            { name: "label", types: ["string"], optional: false, occurrences: 24 },
+            { name: "wide", types: ["boolean"], optional: true, occurrences: 3 }
+          ]
+        }
+      ]
+    },
     source: { file: "covers.html#inline-script-1", line: 4, column: 0, start: 10, end: 200 },
     confidence: "high",
     classification: "likely-content",
@@ -113,6 +133,9 @@ assert.deepEqual(
   [{ key: "front", label: "Front" }, { key: "spread", label: "Spread" }]
 );
 assert.equal(model.collections[0].previewIsPartial, true);
+assert.equal(model.collections[0].inferredShape?.recordCount, 20);
+assert.equal(model.collections[0].inferredShape?.properties?.find((field) => field.name === "review")?.optional, true);
+assert.ok(model.collections[0].inferredShape?.properties?.find((field) => field.name === "versions")?.items?.some((field) => field.name === "wide" && field.optional));
 assert.equal(model.collections[1].classification, "unknown");
 assert.equal(model.excluded.length, 1);
 assert.equal(model.excluded[0].name, "config");
