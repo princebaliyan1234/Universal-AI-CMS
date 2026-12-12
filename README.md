@@ -43,7 +43,9 @@ Scanner v1 will:
 - preserve source file and selector information;
 - report uncertainty and warnings.
 
-It will not execute website JavaScript, rewrite source files, connect to production databases, or publish content.\n\nThe Content Model Builder converts the scan report into a review-only proposal of page fields and collections. All proposals require human approval and remain non-editable by default. Likely configuration is excluded, unknown structures are flagged for caution, and nested previews are retained. See [Content Model Builder v1](docs/CONTENT_MODEL_BUILDER.md).
+It will not execute website JavaScript, rewrite source files, connect to production databases, or publish content.
+
+The Content Model Builder converts the scan report into a review-only proposal of page fields and collections. All proposals require human approval and remain non-editable by default. Likely configuration is excluded, unknown structures are flagged for caution, and nested previews are retained. See [Content Model Builder v1](docs/CONTENT_MODEL_BUILDER.md).
 
 ## Repository structure
 
@@ -78,7 +80,9 @@ From the repository root:
 
 ```bash
 npm install
-npm run scan -- --source ./path/to/site --out ./scanner-report.json\nnpm run modelcheck\nnpm run modeltest
+npm run scan -- --source ./path/to/site --out ./scanner-report.json
+npm run modelcheck
+npm run modeltest
 ```
 
 The scanner writes the report to the requested output path. Keep that path outside the scanned website directory.
