@@ -179,6 +179,7 @@ const approved = applyApprovalDecisions(model, {
 });
 assert.equal(approved.pages[0].fields[0].editable, true);
 assert.equal(approved.pages[0].fields[0].approvalStatus, "approved");
+assert.equal(approved.pages[1].fields[0].approvalStatus, "pending", "decisions for one page must not affect or invalidate another page");
 assert.equal(approved.collections[0].editable, true);
 assert.equal(approved.collections[1].editable, false);
 assert.equal(approved.collections[1].approvalStatus, "rejected");
