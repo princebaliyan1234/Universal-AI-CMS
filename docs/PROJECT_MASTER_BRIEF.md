@@ -264,34 +264,38 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Static JavaScript object/array analysis without executing website code.
 - [x] Inline script whitespace/comment preservation and regression coverage.
 - [x] Likely-content / likely-configuration / unknown classification.
+- [x] Candidate-specific DOM selectors now use explicit child paths and `:nth-of-type()` segments; CI checks selector uniqueness.
 - [x] Real portfolio scan: 4 HTML pages, 16 sections, 8 JavaScript structures, 19 possible repeated groups, 0 scanner warnings.
 - [x] Portfolio source repository remained read-only and unchanged.
 
-### Maintenance and Content Model Builder — in progress
+### Maintenance and Content Model Builder — implemented on PR branch
 - [x] Workflow actions upgraded to Node.js 24-compatible releases: checkout v7, setup-node v7, upload-artifact v6.
-- [x] Workflow runtime set to Node.js 24.
-- [x] Added a separate model-builder workspace.
-- [x] Added proposed content model types to the shared content schema.
-- [x] Added deterministic mapping from scan reports to review-only page fields and collection proposals.
+- [x] Workflow runtime set to Node.js 24; previous Node.js 20 / punycode / url.parse() deprecation warnings no longer appear.
+- [x] Added a separate model-builder workspace and shared proposed-model types.
+- [x] Deterministic mapping from scan reports to review-only page fields and collection proposals.
+- [x] Identical candidates in the same section are deduplicated to avoid repeated marquee copies.
 - [x] Likely-configuration structures are excluded; unknown structures remain cautionary proposals.
-- [x] Nested JavaScript previews are preserved; bounded previews are explicitly marked partial.
-- [x] Added focused model-builder tests, including nested `versions` preservation and configuration exclusion.
-- [x] Updated GitHub Actions run #22 passed on Node.js 24: scanner typecheck, model-builder typecheck/tests, sample regression scan, portfolio scan, model generation, validation, and artifact upload.
-- [x] Verified the previous Node.js 20 / punycode / url.parse() deprecation warnings no longer appear in the updated run.
-- [x] Added a narrowly pinned npm install-script approval for esbuild@0.28.2; the latest run also showed no npm install-script advisory.
-- [x] Generated a real portfolio proposal: 16 page sections, 25 collection proposals, and 2 likely-configuration structures excluded.
-- [x] Added a CLI to build a proposal from a saved Scanner report and uploaded the scan report plus content model as a workflow artifact.
-- [ ] Review and approve the generated proposals; repeated DOM patterns and unknown JS structures are still unconfirmed.
-- [ ] Add stable field/collection identity and a human approval workflow before persistence or editing.
+- [x] Asset registries such as `IMAGES` are separated from ordinary content collections for later Media Library mapping.
+- [x] Nested JavaScript previews are preserved and marked partial.
+- [x] Added report-hash-bound approval manifests. Only explicit approved decisions set `editable: true`; rejected and omitted decisions stay non-editable.
+- [x] Approval application rejects stale report hashes, unknown IDs, duplicate decisions, malformed decisions, and unsupported manifest versions.
+- [x] Added tests for nested data preservation, configuration exclusion, duplicate candidate handling, approval/rejection, stale manifests, unknown IDs, duplicate IDs, and invalid decisions.
+- [x] Portfolio review recommendations documented in `docs/SILENCE_OF_SCRIBES_CONTENT_REVIEW.md`.
+- [x] Latest verified GitHub Actions [run #45](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094) passed on Node.js 24: scanner/model-builder typechecks, tests, sample scan, real portfolio scan, proposal generation, empty-manifest application, validation, and artifact upload.
+- [x] Latest real proposal: 16 page sections, 110 distinct page-field proposals after deduplication, 24 collection proposals, 1 asset-manifest proposal, and 2 excluded likely-configuration discoveries. Every field and collection remains pending.
+- [x] Latest artifact [16602997169](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094/artifacts/16602997169) contains the scan report, proposed model, empty approval template, and reviewed model with all proposals still pending.
 
 ### Not implemented yet
-- Interactive model approval UI.
+- Interactive dashboard approval UI.
+- User-confirmed approval decisions for the recommended Silence of Scribes model.
 - Full JavaScript source-value extraction beyond bounded scanner previews.
-- Stable reconciliation of model IDs across scans.
-- Neon persistence, authentication, dashboard, content editor, media, publishing, and website runtime.
+- Stable reconciliation of field/collection IDs across changed scans; current approval manifests are protected by an exact report hash.
+- Neon persistence, authentication, dashboard, content editor, media upload, publishing, and website runtime.
 - Per-site private data repository automation and CMS-owned GitHub App/OAuth.
 
-**Current branch:** `maintenance-node24-content-model-builder` (PR #2 open; changes are not yet merged to `main`).\n\n**Latest verified CI:** [run #22](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48940570508) succeeded. Its artifact [16602268098](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48940570508/artifacts/16602268098) contains `portfolio-report.json` and `content-model.json`.
+**Current branch:** `maintenance-node24-content-model-builder` (PR #2 open; changes are not yet merged to `main`).
+
+**Latest verified CI:** [run #45](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094) succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48941770094/artifacts/16602997169) contains all four JSON files.
 
 ## 13. Decision log
 
