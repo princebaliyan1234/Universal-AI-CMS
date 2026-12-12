@@ -77,11 +77,11 @@ jobs:
 
       - name: Apply empty approval manifest (all proposals stay pending)
         working-directory: cms-engine
-        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/reviewed-content-model.json --decisions ../../scan-output/empty-approvals.json
+        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/reviewed-content-model.json --decisions ../../scan-output/empty-approvals.json --approval-profile silence-of-scribes
 
       - name: Apply owner-approved Silence of Scribes scope
         working-directory: cms-engine
-        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/approved-content-model.json --decisions ../../scan-output/content-model-approvals.json
+        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/approved-content-model.json --decisions ../../scan-output/content-model-approvals.json --approval-profile silence-of-scribes
 
       - name: Validate portfolio scan and create summary
         working-directory: cms-engine
