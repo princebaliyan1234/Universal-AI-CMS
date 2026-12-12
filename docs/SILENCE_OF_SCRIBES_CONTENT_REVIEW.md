@@ -4,7 +4,7 @@ Review source: Scanner report and Content Model Builder output from the 12 Decem
 
 The owner approved the initial content-model scope on 12 December 2026. This document records the approved scope and the remaining implementation/review boundaries. Approval accepts the proposed future structure; it does not enable editing, write to Neon, modify the website source, or publish content.
 
-The generated proposal contains 110 distinct page-field proposals (after deduplicating repeated copies), 25 collection proposals, 1 separate asset-manifest proposal, and 2 excluded likely-configuration discoveries. The verified first-round profile approves 10 collection proposals and the 6 fields in the featured Book section, explicitly rejects dormant `PROJECTS`, and leaves all other proposals pending. The Book genres, statistics, synopsis paragraphs, and tags are approved conceptually as fields on the Book record, but their repeated-DOM proposals remain pending until the model builder maps them into the Book schema rather than exposing them as separate collections.
+The generated proposal contains 110 distinct page-field proposals (after deduplicating repeated copies), 25 collection proposals, 1 separate asset-manifest proposal, and 2 excluded likely-configuration discoveries. The updated approval profile approves 11 collection proposals (including Hero Proof Images) and the 6 fields in the featured Book section, explicitly rejects dormant `PROJECTS`, and leaves all other proposals pending. The Book genres, statistics, synopsis paragraphs, and tags are approved conceptually as fields on the Book record, but their repeated-DOM proposals remain pending until the model builder maps them into the Book schema rather than exposing them as separate collections.
 
 ## Page-level field candidates
 
@@ -46,7 +46,7 @@ The scan also excluded likely-configuration discoveries `config` and `formData`.
 | Contact subject options | 6 | Defer to future form settings | These are selectable form choices, not general page content. |
 | Typographic gallery cards | 4 | Do not model separately | Rendered from the `COVERS` source. |
 | Illustration gallery cards | 16 | Do not model separately | Rendered from the same `COVERS` source. |
-| Hero proof images | 4 | Optional; not approved in the first round | Keep pending until the owner separately confirms that this strip should be owner-managed. |
+| Hero proof images | 4 | Owner-approved | Model as an ordered list of references to existing `COVERS` records, with optional per-item alt text. Do not duplicate image files or cover records. |
 | Platform marquee wrapper sets | 4 | Exclude | Repeated animation copies. |
 | Platform badges | 4 | Approve as Supported Platforms | Genuine list of supported publishing platforms. |
 | Review marquee wrapper sets | 3 | Exclude | Repeated animation copies. |
@@ -70,18 +70,18 @@ The scan also excluded likely-configuration discoveries `config` and `formData`.
 9. **Service Comparison** — two ordered lists (our benefits and comparison copy).
 10. **Book** — one record with title, status, cover media reference, external link, genres, statistics, synopsis paragraphs and tags.
 
-Hero Proof Images remain optional and are not approved for the initial model.
+Hero Proof Images are included in the initial model as an optional, ordered list.
 
 ## Keep out of first approval
 
 - `IMAGES` as a raw collection (use Media Library references instead).
 - `PROJECTS` (explicitly rejected from the initial model) until the homepage renderer/section is intentionally used.
 - `cgActive`, `cgToken`, form controls, form subject options, animation wrapper groups, and gallery card duplicates.
-- Hero Proof Images until separately confirmed.
+- No separate raw image collection for the Hero Proof Images; use references to `COVERS` records.
 - `config` and `formData`.
 
 ## Approval boundary and deferred work
 
-The owner approved the scope listed above. The first explicit approval profile is now generated from verified proposal IDs and bound to the exact scanner report SHA-256. CI confirms 10 approved collection proposals, 6 approved Book-section fields, and an explicit rejection for `PROJECTS`. All other proposals remain pending. The four Book subgroups (genres, statistics, synopsis paragraphs and tags) are not approved as independent collections; they still need to be normalized into the Book record schema. The profile does not approve uncertain runtime state, gallery duplicates, form controls, or Hero Proof Images. Approval means the structure is accepted as a future CMS editing target. It does not enable a dashboard, write to Neon, modify the source website, or publish content.
+The owner approved the scope listed above. The first explicit approval profile is now generated from verified proposal IDs and bound to the exact scanner report SHA-256. CI confirms 11 approved collection proposals (including the four-item Hero Proof Images group), 6 approved Book-section fields, and an explicit rejection for `PROJECTS`. All other proposals remain pending. The four Book subgroups (genres, statistics, synopsis paragraphs and tags) are not approved as independent collections; they still need to be normalized into the Book record schema. The profile does not approve uncertain runtime state, gallery duplicates, or form controls. Approval means the structure is accepted as a future CMS editing target. It does not enable a dashboard, write to Neon, modify the source website, or publish content.
 
 Before enabling the Covers model in an editor, the complete source object and all 20 entries must be extracted and validated. The scanner preview is intentionally partial and is not a safe replacement for full source data.
