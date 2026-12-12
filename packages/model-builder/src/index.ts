@@ -67,6 +67,7 @@ export function buildProposedContentModel(
       itemCount: item.itemCount,
       samplePreview: item.preview,
       previewIsPartial: true,
+      inferredShape: item.shape,
       sourceFile: item.file,
       reviewNote: "Asset path registry detected. Resolve these paths into Media Library references; do not expose this registry as an ordinary editable content collection."
     }));
