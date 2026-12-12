@@ -123,7 +123,8 @@ assert.equal(model.pages.length, 1);
 assert.equal(model.pages[0].fields.length, 1, "identical candidates should be deduplicated");
 assert.equal(model.pages[0].fields[0].editable, false);
 assert.equal(model.pages[0].fields[0].approvalStatus, "pending");
-assert.equal(model.collections.length, 3);
+assert.equal(model.collections.length, 4);
+assert.notEqual(model.collections[2].id, model.collections[3].id, "different repeated DOM selectors must receive unique IDs");
 assert.equal(model.assetManifests.length, 1);
 assert.equal(model.assetManifests[0].name, "IMAGES");
 assert.equal(model.collections.some((item) => item.name === "IMAGES"), false);
@@ -158,6 +159,18 @@ assert.equal(approved.collections[0].editable, true);
 assert.equal(approved.collections[1].editable, false);
 assert.equal(approved.collections[1].approvalStatus, "rejected");
 assert.equal(approved.collections[2].approvalStatus, "pending");
+assert.equal(approved.collections[3].approvalStatus, "pending");
+
+const duplicateCollectionModel = {
+  ...model,
+  collections: [...model.collections, { ...model.collections[0], id: model.collections[1].id }]
+};
+assert.throws(() => applyApprovalDecisions(duplicateCollectionModel, {
+  manifestVersion: "1.0",
+  sourceReportHash: "test-report-hash",
+  fields: [],
+  collections: []
+}), /Duplicate collection proposal ID/);
 
 const staleManifest: ContentModelApprovalManifest = {
   manifestVersion: "1.0",
