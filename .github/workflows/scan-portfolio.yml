@@ -1,0 +1,109 @@
+name: Scan portfolio website
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Branch, tag, or commit to scan in the portfolio repository"
+        required: true
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  scan-portfolio:
+    name: Read-only portfolio scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Universal AI CMS
+        uses: actions/checkout@v4
+        with:
+          path: cms-engine
+          persist-credentials: false
+
+      - name: Check out portfolio source (read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: princebaliyan1234/Silence_of_Scribes_Portfolio
+          ref: ${{ inputs.source_ref }}
+          path: portfolio-source
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install scanner dependencies
+        working-directory: cms-engine
+        run: npm install --no-package-lock
+
+      - name: Typecheck scanner
+        working-directory: cms-engine
+        run: npm run typecheck
+
+      - name: Scan portfolio source
+        working-directory: cms-engine
+        run: |
+          mkdir -p scan-output
+          npm run scan -- --source ../portfolio-source --out ./scan-output/portfolio-report.json
+
+      - name: Validate portfolio discoveries and create summary
+        working-directory: cms-engine
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+
+          const report = JSON.parse(fs.readFileSync("scan-output/portfolio-report.json", "utf8"));
+          const findData = (name) => report.javascriptData.find((item) => item.name === name);
+
+          if (report.schemaVersion !== "1.0") throw new Error("Unexpected report schema version");
+          if (report.pages.length < 1) throw new Error("No HTML pages were discovered");
+
+          const covers = findData("COVERS");
+          const projects = findData("PROJECTS");
+          const images = findData("IMAGES");
+
+          if (!covers || covers.kind !== "object") throw new Error("The inline COVERS object was not discovered");
+          if (!projects || projects.kind !== "array") throw new Error("The PROJECTS array was not discovered");
+          if (!images || images.kind !== "object") throw new Error("The IMAGES object was not discovered");
+
+          const summary = [
+            "# Portfolio scanner report",
+            "",
+            "- Source repository: princebaliyan1234/Silence_of_Scribes_Portfolio",
+            "- Source ref: ${{ inputs.source_ref }}",
+            "- HTML pages: " + report.pages.length,
+            "- Discovered sections: " + report.pages.reduce((n, page) => n + page.sections.length, 0),
+            "- JavaScript data structures: " + report.javascriptData.length,
+            "- Possible repeated groups: " + report.repeatedGroups.length,
+            "- Scanner warnings: " + report.warnings.length,
+            "",
+            "## Key JavaScript structures",
+            "",
+            "| Structure | Kind | Top-level entries | Source |",
+            "|---|---|---:|---|",
+            "| COVERS | " + covers.kind + " | " + covers.itemCount + " | " + covers.file + " |",
+            "| PROJECTS | " + projects.kind + " | " + projects.itemCount + " | " + projects.file + " |",
+            "| IMAGES | " + images.kind + " | " + images.itemCount + " | " + images.file + " |",
+            "",
+            "The scanner only parsed source files. It did not execute website JavaScript or modify the portfolio repository.",
+            "",
+            "## Warnings",
+            "",
+            ...(report.warnings.length ? report.warnings.map((warning) => "- " + warning) : ["- None"])
+          ].join("\n");
+
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
+          console.log(summary);
+          NODE
+
+      - name: Upload scan report
+        uses: actions/upload-artifact@v4
+        with:
+          name: silence-of-scribes-portfolio-scan
+          path: cms-engine/scan-output/portfolio-report.json
+          if-no-files-found: error
+          retention-days: 7
