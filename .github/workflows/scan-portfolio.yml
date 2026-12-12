@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - ".github/workflows/scan-portfolio.yml"
+      - "package.json"
+      - "packages/**"
+      - "docs/**"
   workflow_dispatch:
     inputs:
       source_ref:
