@@ -214,15 +214,18 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Existing website repository identified and inspected read-only at a high level.
 - [x] Main page structure and important JS data structures documented.
 - [x] Correct CMS repository created: `princebaliyan1234/Universal-AI-CMS`.
-- [x] Repository metadata verified; default branch is `main`.
-- [x] Repository was empty before initial setup.
-- [ ] Initial project files committed — verify current repo state.
-- [ ] Scanner v1 implemented and tested.
-- [ ] Scanner run against existing website source.
-- [ ] Discovery report reviewed and approved.
+- [x] GitHub write access verified by successful commits to the CMS repository.
+- [x] Initial README and project/scanner documentation committed.
+- [x] Shared discovery report TypeScript types committed.
+- [x] First read-only HTML scanner CLI committed.
+- [x] A small sample HTML fixture committed.
+- [ ] Install dependencies and run TypeScript typecheck.
+- [ ] Run scanner against the sample fixture and inspect the JSON report.
+- [ ] Add JavaScript AST analysis for data-driven content such as `COVERS` and `projects.js`.
+- [ ] Scan the existing website source and review the discovery report.
 - [ ] Database, dashboard, runtime, and publishing not yet implemented.
 
-A previous create-file attempt returned HTTP 403 (`Resource not accessible by integration`). A later connection check should verify whether write access now works. Never assume it has been resolved without a successful commit.
+**Current implementation limitation:** Scanner v1 currently inventories HTML/JS/CSS and extracts HTML text/link/image candidates plus a basic repeated-direct-child heuristic. It does not yet analyze JavaScript AST or CSS rules, and has not yet been executed or typechecked in a real Node environment. Do not describe it as production-ready.
 
 ## 12. Decision log
 
