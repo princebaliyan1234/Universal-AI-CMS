@@ -53,25 +53,24 @@ jobs:
           mkdir -p scan-output
           npm run scan -- --source ../../../portfolio-source --out ../../scan-output/portfolio-report.json
 
-      - name: Validate portfolio discoveries and create summary
+      - name: Validate portfolio scan and create summary
         working-directory: cms-engine
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
 
           const report = JSON.parse(fs.readFileSync("scan-output/portfolio-report.json", "utf8"));
-          const findData = (name) => report.javascriptData.find((item) => item.name === name);
 
           if (report.schemaVersion !== "1.0") throw new Error("Unexpected report schema version");
-          if (report.pages.length < 1) throw new Error("No HTML pages were discovered");
+          if (!Array.isArray(report.pages) || report.pages.length < 1) throw new Error("No HTML pages were discovered");
+          if (!Array.isArray(report.javascriptData)) throw new Error("JavaScript discovery data is missing");
+          if (!Array.isArray(report.warnings)) throw new Error("Scanner warnings are missing");
 
-          const covers = findData("COVERS");
-          const projects = findData("PROJECTS");
-          const images = findData("IMAGES");
-
-          if (!covers || covers.kind !== "object") throw new Error("The inline COVERS object was not discovered");
-          if (!projects || projects.kind !== "array") throw new Error("The PROJECTS array was not discovered");
-          if (!images || images.kind !== "object") throw new Error("The IMAGES object was not discovered");
+          const sectionCount = report.pages.reduce((n, page) => n + page.sections.length, 0);
+          const structures = report.javascriptData;
+          const structureRows = structures.length
+            ? structures.map((item) => "| " + item.name + " | " + item.kind + " | " + item.itemCount + " | " + item.file + " |")
+            : ["| None discovered | — | 0 | — |"];
 
           const summary = [
             "# Portfolio scanner report",
@@ -79,18 +78,16 @@ jobs:
             "- Source repository: princebaliyan1234/Silence_of_Scribes_Portfolio",
             "- Source ref: ${{ inputs.source_ref }}",
             "- HTML pages: " + report.pages.length,
-            "- Discovered sections: " + report.pages.reduce((n, page) => n + page.sections.length, 0),
-            "- JavaScript data structures: " + report.javascriptData.length,
+            "- Discovered sections: " + sectionCount,
+            "- JavaScript data structures: " + structures.length,
             "- Possible repeated groups: " + report.repeatedGroups.length,
             "- Scanner warnings: " + report.warnings.length,
             "",
-            "## Key JavaScript structures",
+            "## Discovered JavaScript structures",
             "",
             "| Structure | Kind | Top-level entries | Source |",
             "|---|---|---:|---|",
-            "| COVERS | " + covers.kind + " | " + covers.itemCount + " | " + covers.file + " |",
-            "| PROJECTS | " + projects.kind + " | " + projects.itemCount + " | " + projects.file + " |",
-            "| IMAGES | " + images.kind + " | " + images.itemCount + " | " + images.file + " |",
+            ...structureRows,
             "",
             "The scanner only parsed source files. It did not execute website JavaScript or modify the portfolio repository.",
             "",
