@@ -113,6 +113,10 @@ jobs:
           if (report.repeatedGroups.length < 1) throw new Error("No nested repeated groups were detected");
           if (!report.repeatedGroups.some((group) => group.selector.includes(".home-deliver"))) throw new Error("Service cards with visual modifier classes were not grouped");
           if (model.modelVersion !== "1.0") throw new Error("Unexpected content model version");
+          const collectionIds = model.collections.map((item) => item.id);
+          if (new Set(collectionIds).size !== collectionIds.length) throw new Error("Content model contains duplicate collection proposal IDs");
+          const fieldIds = model.pages.flatMap((page) => page.fields.map((field) => field.id));
+          if (new Set(fieldIds).size !== fieldIds.length) throw new Error("Content model contains duplicate field proposal IDs");
           if (manifest.sourceReportHash !== model.sourceReportHash) throw new Error("Approval manifest is not bound to the scanner report");
           if (reviewedModel.pages.some((page) => page.fields.some((field) => field.editable || field.approvalStatus !== "pending"))) throw new Error("Empty approval manifest unexpectedly enabled a field");
           if (reviewedModel.collections.some((item) => item.editable || item.approvalStatus !== "pending")) throw new Error("Empty approval manifest unexpectedly enabled a collection");
