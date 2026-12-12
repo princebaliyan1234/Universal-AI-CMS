@@ -47,6 +47,12 @@ jobs:
         working-directory: cms-engine
         run: npm run typecheck
 
+      - name: Scan regression fixture
+        working-directory: cms-engine
+        run: |
+          mkdir -p scan-output
+          npm run scan -- --source ./packages/scanner/test/fixtures/sample-site --out ./scan-output/sample-report.json
+
       - name: Scan portfolio source
         working-directory: cms-engine
         run: |
@@ -59,6 +65,10 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from "node:fs";
 
+          const sample = JSON.parse(fs.readFileSync("scan-output/sample-report.json", "utf8"));
+          const inlineFixture = sample.javascriptData.find((item) => item.name === "INLINE_CONTENT");
+          if (!inlineFixture) throw new Error("Inline JavaScript after a // comment was not discovered");
+
           const report = JSON.parse(fs.readFileSync("scan-output/portfolio-report.json", "utf8"));
 
           if (report.schemaVersion !== "1.0") throw new Error("Unexpected report schema version");
@@ -66,10 +76,14 @@ jobs:
           if (!Array.isArray(report.javascriptData)) throw new Error("JavaScript discovery data is missing");
           if (!Array.isArray(report.warnings)) throw new Error("Scanner warnings are missing");
 
+          const covers = structures.find((item) => item.name === "COVERS" && item.file === "covers.html");
+          if (!covers) throw new Error("The inline COVERS object in covers.html was not discovered");
+          if (report.repeatedGroups.length < 1) throw new Error("No nested repeated groups were detected");
+
           const sectionCount = report.pages.reduce((n, page) => n + page.sections.length, 0);
           const structures = report.javascriptData;
           const structureRows = structures.length
-            ? structures.map((item) => "| " + item.name + " | " + item.kind + " | " + item.itemCount + " | " + item.file + " |")
+            ? structures.map((item) => "| " + item.name + " | " + item.kind + " | " + item.itemCount + " | " + item.classification + " | " + item.file + " |")
             : ["| None discovered | — | 0 | — |"];
 
           const summary = [
@@ -80,13 +94,14 @@ jobs:
             "- HTML pages: " + report.pages.length,
             "- Discovered sections: " + sectionCount,
             "- JavaScript data structures: " + structures.length,
+            "- COVERS object discovered: " + (Boolean(covers)),
             "- Possible repeated groups: " + report.repeatedGroups.length,
             "- Scanner warnings: " + report.warnings.length,
             "",
             "## Discovered JavaScript structures",
             "",
-            "| Structure | Kind | Top-level entries | Source |",
-            "|---|---|---:|---|",
+            "| Structure | Kind | Top-level entries | Classification | Source |",
+            "|---|---|---:|---|---|",
             ...structureRows,
             "",
             "The scanner only parsed source files. It did not execute website JavaScript or modify the portfolio repository.",
