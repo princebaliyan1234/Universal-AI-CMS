@@ -53,7 +53,7 @@ const report: ScanReport = {
         versions: [{ key: "front", label: "Front" }, { key: "spread", label: "Spread" }]
       }
     },
-    ,shape: {
+    shape: {
       kind: "object",
       recordCount: 20,
       properties: [
