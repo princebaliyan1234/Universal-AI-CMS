@@ -90,7 +90,14 @@ function selectorWithin(section: NodeLike, target: NodeLike, sectionSelector: st
 function elementSelector(node: NodeLike): string {
   const id = getAttr(node, "id");
   if (id) return `#${id}`;
-  const classes = getAttr(node, "class").split(/\s+/).filter(Boolean).sort().slice(0, 3);
+  const classes = getAttr(node, "class")
+    .split(/\s+/)
+    .filter(Boolean)
+    // Ignore known animation and layout modifiers so semantic sibling cards
+    // remain discoverable when each card has a different stagger/size class.
+    .filter((name) => !/^(d\d+|scroll-reveal|is-wide|is-soon)$/i.test(name))
+    .sort()
+    .slice(0, 3);
   return (node.tagName ?? "element") + (classes.length ? "." + classes.join(".") : "");
 }
 
