@@ -259,6 +259,12 @@ export function applyApprovalDecisions(
   };
   validateDecisions(manifest.fields);
   validateDecisions(manifest.collections);
+  const knownFieldIds = new Set(model.pages.flatMap((page) => page.fields.map((field) => field.id)));
+  for (const decision of manifest.fields) {
+    if (!knownFieldIds.has(decision.id)) {
+      throw new Error(`Approval decision references unknown ID: ${decision.id}`);
+    }
+  }
 
   const apply = <T extends { id: string; approvalStatus: "pending" | "approved" | "rejected"; editable: boolean }>(
     items: T[],
