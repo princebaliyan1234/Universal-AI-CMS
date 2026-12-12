@@ -281,9 +281,9 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Approval application rejects stale report hashes, unknown IDs, duplicate decisions, malformed decisions, and unsupported manifest versions.
 - [x] Added tests for nested data preservation, configuration exclusion, duplicate candidate handling, approval/rejection, stale manifests, unknown IDs, duplicate IDs, and invalid decisions.
 - [x] Portfolio review recommendations documented in `docs/SILENCE_OF_SCRIBES_CONTENT_REVIEW.md`.
-- [x] Latest verified GitHub Actions [run #52](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942132779) passed on Node.js 24: scanner/model-builder typechecks, tests, sample scan, real portfolio scan, proposal generation, empty-manifest application, validation, and artifact upload.
+- [x] Latest verified GitHub Actions [run #54](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942203026) passed on Node.js 24: scanner/model-builder typechecks, tests, sample scan, real portfolio scan, proposal generation, empty-manifest application, validation, and artifact upload.
 - [x] Latest real proposal: 16 page sections, 110 distinct page-field proposals after deduplication, 25 collection proposals, 1 asset-manifest proposal, and 2 excluded likely-configuration discoveries. Every field and collection remains pending.
-- [x] Latest artifact [16603296149](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942132779/artifacts/16603296149) contains the scan report, proposed model, empty approval template, and reviewed model with all proposals still pending.
+- [x] Latest artifact [16603067266](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942203026/artifacts/16603067266) contains the scan report, proposed model, empty approval template, and reviewed model with all proposals still pending.
 
 ### Not implemented yet
 - Interactive dashboard approval UI.
