@@ -108,11 +108,21 @@ async function scanPage(root: string, file: string): Promise<{ page: DiscoveredP
   const titleElement = elements.find((element) => element.tagName === "title");
   const pageTitle = titleElement ? getText(titleElement) || null : null;
 
-  const sectionElements = elements.filter((element) =>
-    ["main", "section", "article"].includes(element.tagName ?? "")
-  );
+  // Prefer explicit sections. Falling back by semantic level avoids scanning
+  // both a parent <main> and all of its nested <section> elements as duplicates.
+  const sectionsOnly = elements.filter((element) => element.tagName === "section");
+  const articlesOnly = elements.filter((element) => element.tagName === "article");
+  const mainElement = elements.find((element) => element.tagName === "main");
   const body = elements.find((element) => element.tagName === "body");
-  const selected = sectionElements.length ? sectionElements : body ? [body] : [];
+  const selected = sectionsOnly.length
+    ? sectionsOnly
+    : articlesOnly.length
+      ? articlesOnly
+      : mainElement
+        ? [mainElement]
+        : body
+          ? [body]
+          : [];
   const sections: DiscoveredSection[] = [];
   const repeatedGroups: RepeatedGroup[] = [];
 
