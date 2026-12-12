@@ -286,10 +286,14 @@ export function applyApprovalDecisions(
 
   return {
     ...model,
-    pages: model.pages.map((page) => ({
-      ...page,
-      fields: apply(page.fields, manifest.fields)
-    })),
+    pages: model.pages.map((page) => {
+      const pageFieldIds = new Set(page.fields.map((field) => field.id));
+      const pageDecisions = manifest.fields.filter((decision) => pageFieldIds.has(decision.id));
+      return {
+        ...page,
+        fields: apply(page.fields, pageDecisions)
+      };
+    }),
     collections: apply(model.collections, manifest.collections),
     safety: {
       ...model.safety,
