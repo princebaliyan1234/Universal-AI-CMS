@@ -51,7 +51,7 @@ jobs:
         working-directory: cms-engine
         run: |
           mkdir -p scan-output
-          npm run scan -- --source ../../portfolio-source --out ../../scan-output/portfolio-report.json
+          npm run scan -- --source ../../../portfolio-source --out ../../scan-output/portfolio-report.json
 
       - name: Validate portfolio discoveries and create summary
         working-directory: cms-engine
