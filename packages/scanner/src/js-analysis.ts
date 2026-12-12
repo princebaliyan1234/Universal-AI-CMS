@@ -127,6 +127,43 @@ function assignmentName(node: AstNode): string | null {
   return null;
 }
 
+function classifyData(
+  file: string,
+  name: string,
+  keys: string[],
+  kind: "object" | "array"
+): { classification: DiscoveredJsData["classification"]; classificationReason: string } {
+  const normalizedName = name.toLowerCase();
+  if (/^(config|configuration|formdata|credentials|secrets|environment|env|runtimeconfig)$/.test(normalizedName) ||
+      /(^|\/)(api|functions|server|backend)(\/|$)/i.test(file)) {
+    return {
+      classification: "likely-configuration",
+      classificationReason: "The variable name or source path suggests runtime or backend configuration."
+    };
+  }
+
+  if (/^(covers|projects|images|links|books|services|testimonials|reviews|faqs|faq|gallery|posts|articles|team|products|navigation)$/i.test(name)) {
+    return {
+      classification: "likely-content",
+      classificationReason: "The variable name commonly represents website content or presentation assets."
+    };
+  }
+
+  const semanticKeys = new Set(["title", "heading", "description", "desc", "body", "text", "image", "img", "src", "href", "link", "label", "versions", "items"]);
+  const matches = keys.filter((key) => semanticKeys.has(key.toLowerCase())).length;
+  if (matches >= 2 || (kind === "array" && matches >= 1)) {
+    return {
+      classification: "likely-content",
+      classificationReason: "The discovered structure contains multiple common content fields."
+    };
+  }
+
+  return {
+    classification: "unknown",
+    classificationReason: "The scanner could not confidently distinguish editable content from application data."
+  };
+}
+
 function makeDiscovery(
   file: string,
   name: string,
@@ -161,6 +198,7 @@ function makeDiscovery(
   }
 
   const location = valueNode.loc?.start;
+  const classification = classifyData(file, name, keys, kind);
   return {
     id: file.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + "-" + name.replace(/[^a-z0-9]+/gi, "-").toLowerCase(),
     file,
@@ -176,7 +214,8 @@ function makeDiscovery(
       start: valueNode.start,
       end: valueNode.end
     },
-    confidence: "high"
+    confidence: "high",
+    ...classification
   };
 }
 
