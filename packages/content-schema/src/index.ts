@@ -202,7 +202,7 @@ export interface ProposedContentModel {
 // Generic, site-independent content contract. Website-specific names and source
 // locations are preserved as keys/bindings; no collection vocabulary is assumed.
 export type GenericFieldType =
-  | "text" | "number" | "boolean" | "null" | "object" | "array" | "unknown";
+  | "string" | "number" | "boolean" | "null" | "object" | "array" | "unknown";
 
 export interface GenericFieldDefinition {
   id: string;
