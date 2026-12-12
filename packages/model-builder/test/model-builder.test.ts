@@ -39,6 +39,13 @@ const report: ScanReport = {
     itemCount: 4,
     sampleLabels: ["Cover A", "Cover B", "Cover C"],
     confidence: "low"
+  }, {
+    id: "cover-cards",
+    page: "covers.html",
+    selector: "#gallery > .cover-detail",
+    itemCount: 4,
+    sampleLabels: ["Detail A", "Detail B"],
+    confidence: "low"
   }],
   javascriptData: [{
     id: "covers",
