@@ -64,6 +64,29 @@ function selectorFor(node: NodeLike, index: number): string {
     `:nth-of-type(${index + 1})`;
 }
 
+function selectorWithin(section: NodeLike, target: NodeLike, sectionSelector: string): string {
+  function find(parent: NodeLike, parentPath: string): string | null {
+    const children = (parent.childNodes ?? []).filter(isElement);
+    const tagCounts = new Map<string, number>();
+
+    for (const child of children) {
+      const tag = child.tagName ?? "element";
+      const position = (tagCounts.get(tag) ?? 0) + 1;
+      tagCounts.set(tag, position);
+      const segment = `${tag}:nth-of-type(${position})`;
+      const currentPath = parentPath ? parentPath + " > " + segment : segment;
+
+      if (child === target) return currentPath;
+      const nested = find(child, currentPath);
+      if (nested) return nested;
+    }
+    return null;
+  }
+
+  const path = find(section, "");
+  return path ? sectionSelector + " > " + path : sectionSelector + " " + (target.tagName ?? "element");
+}
+
 function elementSelector(node: NodeLike): string {
   const id = getAttr(node, "id");
   if (id) return `#${id}`;
@@ -221,7 +244,7 @@ async function scanPage(root: string, file: string): Promise<{ page: DiscoveredP
             kind: "text",
             label,
             value,
-            source: { file, selector: sectionSelector + " " + tag },
+            source: { file, selector: selectorWithin(section, element, sectionSelector) },
             confidence: ["h1", "h2", "h3"].includes(tag) ? "high" : "medium"
           });
         }
@@ -235,7 +258,7 @@ async function scanPage(root: string, file: string): Promise<{ page: DiscoveredP
             kind: "link",
             label: getText(element) || label,
             value: href,
-            source: { file, selector: sectionSelector + " a[href]" },
+            source: { file, selector: selectorWithin(section, element, sectionSelector) + "[href]" },
             confidence: "medium"
           });
         }
@@ -249,7 +272,7 @@ async function scanPage(root: string, file: string): Promise<{ page: DiscoveredP
             kind: "image",
             label,
             value: src,
-            source: { file, selector: sectionSelector + " img" },
+            source: { file, selector: selectorWithin(section, element, sectionSelector) },
             confidence: getAttr(element, "alt") ? "high" : "low"
           });
         }
