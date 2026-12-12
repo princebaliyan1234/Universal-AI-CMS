@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { applyApprovalDecisions, buildProposedContentModel } from "../src/index.js";
+import { applyApprovalDecisions, buildProposedContentModel, createSilenceOfScribesApprovalManifest } from "../src/index.js";
 import type { ContentModelApprovalManifest } from "../../content-schema/src/index.js";
 import type { ScanReport } from "../../content-schema/src/index.js";
 
@@ -150,6 +150,7 @@ assert.equal(model.excluded[0].name, "config");
 assert.equal(JSON.stringify(model).includes("must-not-leak"), false);
 assert.equal(model.safety.fieldsEditableByDefault, false);
 assert.equal(model.safety.websiteSourceModified, false);
+assert.throws(() => createSilenceOfScribesApprovalManifest(model), /Approved scope requires exactly one COVERS proposal/);
 
 const approved = applyApprovalDecisions(model, {
   manifestVersion: "1.0",
