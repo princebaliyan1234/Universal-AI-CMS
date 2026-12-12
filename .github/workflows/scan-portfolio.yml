@@ -76,15 +76,15 @@ jobs:
           if (!Array.isArray(report.javascriptData)) throw new Error("JavaScript discovery data is missing");
           if (!Array.isArray(report.warnings)) throw new Error("Scanner warnings are missing");
 
+          const structures = report.javascriptData;
           const covers = structures.find((item) => item.name === "COVERS" && item.file === "covers.html");
           if (!covers) throw new Error("The inline COVERS object in covers.html was not discovered");
           if (report.repeatedGroups.length < 1) throw new Error("No nested repeated groups were detected");
 
           const sectionCount = report.pages.reduce((n, page) => n + page.sections.length, 0);
-          const structures = report.javascriptData;
           const structureRows = structures.length
             ? structures.map((item) => "| " + item.name + " | " + item.kind + " | " + item.itemCount + " | " + item.classification + " | " + item.file + " |")
-            : ["| None discovered | — | 0 | — |"];
+            : ["| None discovered | — | 0 | — | — |"];
 
           const summary = [
             "# Portfolio scanner report",
