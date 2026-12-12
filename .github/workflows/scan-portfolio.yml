@@ -90,7 +90,7 @@ jobs:
             "# Portfolio scanner report",
             "",
             "- Source repository: princebaliyan1234/Silence_of_Scribes_Portfolio",
-            "- Source ref: ${{ inputs.source_ref }}",
+            "- Source ref: ${{ inputs.source_ref || 'main' }}",
             "- HTML pages: " + report.pages.length,
             "- Discovered sections: " + sectionCount,
             "- JavaScript data structures: " + structures.length,
