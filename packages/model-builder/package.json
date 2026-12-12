@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "tsx test/model-builder.test.ts",
+    "test": "tsx test/model-builder.test.ts && tsx test/generic-mapping.test.ts",
     "model": "tsx src/cli.ts"
   },
   "devDependencies": {
