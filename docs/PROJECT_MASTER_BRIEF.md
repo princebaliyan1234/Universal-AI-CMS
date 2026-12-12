@@ -276,7 +276,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 ### Approved initial Silence of Scribes content model — decision recorded 12 December 2026
 - [x] Owner approved Covers (including nested versions), Navigation, Services, Contact Channels, Testimonials, FAQs, Supported Platforms, Featured Covers, Service Comparison, and Book information.
 - [x] Hero Proof Images separately approved: ordered list of four references to existing COVERS records, with per-item alt text.
-- [x] `PROJECTS` remains excluded from the initial model because its homepage rendering target is absent.
+- [x] Legacy `PROJECTS` data is outside the redesigned homepage scope and is planned for removal; the site profile excludes it if still present but does not require it to exist.
 - [x] Remaining model areas are deferred for later implementation, not abandoned.
 - [x] Approval means the future editing structure is accepted; it does not enable live editing, database writes, source modifications, or publishing.
 
@@ -296,8 +296,8 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Latest verified GitHub Actions [run #54](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942203026) passed on Node.js 24: scanner/model-builder typechecks, tests, sample scan, real portfolio scan, proposal generation, empty-manifest application, validation, and artifact upload.
 - [x] Latest real proposal: 16 page sections, 110 distinct page-field proposals after deduplication, 25 collection proposals, 1 asset-manifest proposal, and 2 excluded likely-configuration discoveries.
 - [x] PR #3 now adds stable unique IDs for repeated DOM proposals and rejects duplicate field/collection IDs before approval.
-- [x] The first-round profile approves 11 collection proposals (COVERS, LINKS, Services, Contact Channels, Testimonials, FAQs, Supported Platforms, Featured Covers, both Service Comparison lists, and Hero Proof Images), approves 6 Book-section fields, and explicitly rejects dormant `PROJECTS`.
-- [x] The profile is exact-selector/source/count matched and bound to the scan report SHA-256. Unselected proposals remain pending.
+- [x] The first-round profile approves 11 collection proposals (COVERS, LINKS, Services, Contact Channels, Testimonials, FAQs, Supported Platforms, Featured Covers, both Service Comparison lists, and Hero Proof Images), approves 6 Book-section fields, and excludes legacy `PROJECTS` if it is still present; the structure is optional because the owner is removing the old feature.
+- [x] The profile is exact-selector/source/count matched and bound to the scan report SHA-256. Unselected proposals remain pending. Legacy `PROJECTS` is optionally excluded if present; the profile remains valid when the owner removes it.
 - [x] The empty-manifest path is still tested separately; all proposals remain pending when no decisions are supplied.
 - [x] The Book genres, statistics, synopsis paragraphs, and tags are approved conceptually as nested Book fields but remain pending as repeated-DOM proposals until normalized into the Book schema. Hero Proof Images approved as an ordered list of four COVERS references with accessible alt text.
 - [x] Latest artifact [16604161743](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785/artifacts/16603679184) contains the scan report, proposed model, hash-bound approval manifest, empty reviewed model, and partially approved model.
