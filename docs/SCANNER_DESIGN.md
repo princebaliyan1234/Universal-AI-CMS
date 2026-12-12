@@ -28,6 +28,20 @@ Output: a versioned JSON report containing:
 8. Add AST-based JS data discovery in a later Scanner v1 increment.
 9. Validate and write the report outside the scanned source tree.
 
+## Multi-tenant product context
+
+Scanner is part of a shared CMS engine that will serve multiple independent websites. Scanner output must retain an explicit site/workspace association in the future ingestion pipeline, and discovery results from one tenant must never be visible to another tenant without authorization.
+
+The scanner itself remains a read-only source-analysis tool. The future product's GitHub integration must connect through its own GitHub App/OAuth flow:
+- source repository access starts read-only;
+- the website source repository is distinct from that site's private CMS data repository;
+- each website can have its own private data repository for approved configuration, schema, content exports, manifests, and snapshot artifacts;
+- active drafts and revisions live in the operational Neon database;
+- private drafts must never be copied into public website snapshots;
+- any later write permission or structural source change requires explicit customer approval.
+
+Do not store customer secrets, tokens, or credentials in scanner reports or per-site data repositories. Tenant isolation and authorization are enforced by the API/product layer, not assumed from repository names or client-supplied identifiers.
+
 ## Safety constraints
 
 - Never write into the scanned website directory.
