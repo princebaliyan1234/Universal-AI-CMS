@@ -118,7 +118,24 @@ jobs:
           if (reviewedModel.collections.some((item) => item.editable || item.approvalStatus !== "pending")) throw new Error("Empty approval manifest unexpectedly enabled a collection");
           if (!model.safety.requiresHumanApproval || model.safety.fieldsEditableByDefault) throw new Error("Content model safety defaults are invalid");
           if (model.collections.some((item) => item.name === "config")) throw new Error("Likely configuration leaked into the proposed content model");
-          if (!model.collections.some((item) => item.name === "COVERS")) throw new Error("COVERS collection proposal is missing");
+          const coversModel = model.collections.find((item) => item.name === "COVERS");
+          if (!coversModel) throw new Error("COVERS collection proposal is missing");
+          const coverFields = coversModel.inferredShape?.properties ?? [];
+          for (const field of ["tag", "title", "desc", "fiverr", "versions"]) {
+            if (!coverFields.some((item) => item.name === field)) throw new Error("COVERS inferred schema is missing field: " + field);
+          }
+          const versionsField = coverFields.find((item) => item.name === "versions");
+          if (!versionsField?.items?.some((item) => item.name === "key") ||
+              !versionsField.items.some((item) => item.name === "label")) {
+            throw new Error("Nested COVERS.versions schema is incomplete");
+          }
+          const reviewField = coverFields.find((item) => item.name === "review");
+          if (!reviewField || !reviewField.optional ||
+              !reviewField.properties?.some((item) => item.name === "author") ||
+              !reviewField.properties?.some((item) => item.name === "text")) {
+            throw new Error("Optional nested COVERS.review schema was not inferred correctly");
+          }
+          if (coversModel.inferredShape?.recordCount !== 20) throw new Error("COVERS schema should describe all 20 records");
           if (model.collections.some((item) => item.name === "IMAGES")) throw new Error("IMAGES asset registry must not become a content collection");
           if (!model.assetManifests.some((item) => item.name === "IMAGES")) throw new Error("IMAGES asset manifest proposal is missing");
           if (model.pages.some((page) => page.fields.some((field) => field.editable || field.approvalStatus !== "pending"))) throw new Error("A proposed field was enabled without approval");
