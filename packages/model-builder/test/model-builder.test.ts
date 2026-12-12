@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { buildProposedContentModel } from "../src/index.js";
+import type { ScanReport } from "../../content-schema/src/index.js";
+
+const report: ScanReport = {
+  schemaVersion: "1.0",
+  scannerVersion: "0.1.0",
+  scannedAt: "2026-12-12T00:00:00.000Z",
+  sourceRoot: "/fixture",
+  pages: [{
+    path: "index.html",
+    title: "Home",
+    sections: [{
+      id: "hero",
+      heading: "Welcome",
+      selector: "#hero",
+      candidates: [{
+        id: "hero-title",
+        kind: "text",
+        label: "h1",
+        value: "Welcome",
+        source: { file: "index.html", selector: "#hero h1" },
+        confidence: "high"
+      }]
+    }]
+  }],
+  repeatedGroups: [{
+    id: "cover-cards",
+    page: "covers.html",
+    selector: "#gallery > .cover-card",
+    itemCount: 4,
+    sampleLabels: ["Cover A", "Cover B", "Cover C"],
+    confidence: "low"
+  }],
+  javascriptData: [{
+    id: "covers",
+    file: "covers.html#inline-script-1",
+    name: "COVERS",
+    kind: "object",
+    itemCount: 20,
+    keys: ["first", "second", "third"],
+    preview: {
+      first: {
+        title: "First cover",
+        versions: [{ key: "front", label: "Front" }, { key: "spread", label: "Spread" }]
+      }
+    },
+    source: { file: "covers.html#inline-script-1", line: 4, column: 0, start: 10, end: 200 },
+    confidence: "high",
+    classification: "likely-content",
+    classificationReason: "Content-like variable name."
+  }, {
+    id: "config",
+    file: "netlify/functions/contact.js",
+    name: "config",
+    kind: "object",
+    itemCount: 2,
+    keys: ["token"],
+    preview: { token: "must-not-leak" },
+    source: { file: "netlify/functions/contact.js", line: 1, column: 0, start: 0, end: 20 },
+    confidence: "high",
+    classification: "likely-configuration",
+    classificationReason: "Backend config."
+  }, {
+    id: "unknown",
+    file: "covers.html",
+    name: "cgActive",
+    kind: "object",
+    itemCount: 1,
+    keys: ["active"],
+    preview: { active: true },
+    source: { file: "covers.html", line: 8, column: 0, start: 20, end: 30 },
+    confidence: "high",
+    classification: "unknown",
+    classificationReason: "Unclear purpose."
+  }],
+  inventory: { html: ["index.html"], javascript: [], css: [], ignoredCount: 0 },
+  warnings: []
+};
+
+const model = buildProposedContentModel(report);
+assert.equal(model.pages.length, 1);
+assert.equal(model.pages[0].fields[0].editable, false);
+assert.equal(model.pages[0].fields[0].approvalStatus, "pending");
+assert.equal(model.collections.length, 3);
+assert.equal(model.collections[0].itemCount, 20);
+assert.deepEqual(
+  (model.collections[0].samplePreview as { first: { versions: unknown[] } }).first.versions,
+  [{ key: "front", label: "Front" }, { key: "spread", label: "Spread" }]
+);
+assert.equal(model.collections[0].previewIsPartial, true);
+assert.equal(model.collections[1].classification, "unknown");
+assert.equal(model.excluded.length, 1);
+assert.equal(model.excluded[0].name, "config");
+assert.equal(JSON.stringify(model).includes("must-not-leak"), false);
+assert.equal(model.safety.fieldsEditableByDefault, false);
+assert.equal(model.safety.websiteSourceModified, false);
+
+console.log("Content Model Builder tests passed.");
