@@ -127,7 +127,7 @@ Observed areas:
 - `#hero`: hero text and buttons.
 - `#reviews`: testimonial marquee, entries mostly hardcoded in HTML.
 - `#work`: project marquee, items mostly hardcoded in HTML.
-- `#services`: seven service cards observed.
+- `#services`: six repeated service cards confirmed by the read-only scanner.
 - `#included`: comparison/deliverables content.
 - `#artist`: introduction, photo, and links.
 - `#faq`: FAQ entries using `<details>`.
@@ -294,8 +294,13 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Added tests for nested data preservation, configuration exclusion, duplicate candidate handling, approval/rejection, stale manifests, unknown IDs, duplicate IDs, and invalid decisions.
 - [x] Portfolio review recommendations documented in `docs/SILENCE_OF_SCRIBES_CONTENT_REVIEW.md`.
 - [x] Latest verified GitHub Actions [run #54](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942203026) passed on Node.js 24: scanner/model-builder typechecks, tests, sample scan, real portfolio scan, proposal generation, empty-manifest application, validation, and artifact upload.
-- [x] Latest real proposal: 16 page sections, 110 distinct page-field proposals after deduplication, 25 collection proposals, 1 asset-manifest proposal, and 2 excluded likely-configuration discoveries. Every field and collection remains pending.
-- [x] Latest artifact [16603067266](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48942203026/artifacts/16603067266) contains the scan report, proposed model, empty approval template, and reviewed model with all proposals still pending.
+- [x] Latest real proposal: 16 page sections, 110 distinct page-field proposals after deduplication, 25 collection proposals, 1 asset-manifest proposal, and 2 excluded likely-configuration discoveries.
+- [x] PR #3 now adds stable unique IDs for repeated DOM proposals and rejects duplicate field/collection IDs before approval.
+- [x] The first-round profile approves 10 collection proposals (COVERS, LINKS, Services, Contact Channels, Testimonials, FAQs, Supported Platforms, Featured Covers, and both Service Comparison lists), approves 6 Book-section fields, and explicitly rejects dormant `PROJECTS`.
+- [x] The profile is exact-selector/source/count matched and bound to the scan report SHA-256. Unselected proposals remain pending.
+- [x] The empty-manifest path is still tested separately; all proposals remain pending when no decisions are supplied.
+- [x] The Book genres, statistics, synopsis paragraphs, and tags are approved conceptually as nested Book fields but remain pending as repeated-DOM proposals until normalized into the Book schema. Hero Proof Images remain pending.
+- [x] Latest artifact [16604161743](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944289460/artifacts/16604161743) contains the scan report, proposed model, hash-bound approval manifest, empty reviewed model, and partially approved model.
 
 ### Post-PR #2 work in progress — PR #3
 - [x] AST-based JavaScript structure inference added: field names, value type unions, optionality, occurrence counts, nested object properties, and array item shapes; literal content values are not copied into schema metadata.
@@ -303,19 +308,21 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] CI verifies the real 20-record COVERS object, nested versions.key / versions.label, and optional nested review.author / review.text.
 - [x] Model-builder tests cover nested and optional shape propagation.
 - [x] Scanner typecheck, model-builder typecheck/tests, regression fixture, real portfolio scan, model generation, validation, and artifact upload passed in run #67; scanner validation run #64 passed.
-- [ ] Explicit approval manifest generation for the approved content areas, using IDs from the verified scan report.
+- [x] Explicit report-hash-bound approval profile generated from verified IDs; 10 collection groups approved, 6 Book-section fields approved, and dormant `PROJECTS` explicitly rejected.
+- [x] Stable unique repeated-DOM proposal IDs, duplicate-ID guards, multi-page field-decision handling, and regression tests added.
+- [x] CI run [#85](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944289460) passed all steps, including empty-manifest safety, profile application, scope validation, and artifact upload; scanner validation run [#79](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944292258) passed.
+- [ ] Normalize Book genres, statistics, synopsis paragraphs, and tags into nested Book record fields instead of separate repeated-DOM collection proposals.
 
 ### Not implemented yet
 - Interactive dashboard approval UI.
-- User-confirmed approval decisions for the recommended Silence of Scribes model.
 - Full JavaScript source-value extraction beyond bounded scanner previews.
 - Stable reconciliation of field/collection IDs across changed scans; current approval manifests are protected by an exact report hash.
 - Neon persistence, authentication, dashboard, content editor, media upload, publishing, and website runtime.
 - Per-site private data repository automation and CMS-owned GitHub App/OAuth.
 
-**Current branch:** `feature/approved-content-model-and-deep-inference` (PR #3 open; awaiting review).
+**Current branch:** `feature/approved-content-model-and-deep-inference` (PR #3 open; do not merge until the owner reviews it).
 
-**Latest verified CI after PR #2 merge:** [portfolio scan run #67](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48943422271) succeeded; [scanner validation run #64](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48943426036) succeeded. The [scan/model artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48943422271/artifacts/16602894905) contains the generated reports. PR #3 is open for review.
+**Latest verified CI:** [portfolio scan run #85](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944289460) and [scanner validation run #79](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944292258) both succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944289460/artifacts/16604161743) contains the report, proposal, approval manifest, empty-reviewed model, and approved-scope model.
 
 ## 13. Decision log
 
