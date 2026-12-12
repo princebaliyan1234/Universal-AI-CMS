@@ -324,6 +324,13 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 
 **Latest verified CI:** [portfolio scan run #88](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785) and [scanner validation run #82](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944455501) both succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785/artifacts/16603679184) contains the report, proposal, approval manifest, empty-reviewed model, and approved-scope model.
 
+### Generic content model and mapping layer — in progress
+- [x] Added site-independent generic schema types for collections, nested fields, source bindings, site identity, and approval state.
+- [x] Added deterministic generic mapping that preserves each website's original collection/field names and source locators without guessing business semantics.
+- [x] Added unrelated fixture coverage for `CLIENT_STORIES` and `PHOTO_SESSIONS`, including nested optional fields and non-editable pending state.
+- [x] Documented the generic contract and the boundary between universal mapping and the Silence of Scribes-specific approval profile.
+- [ ] Await GitHub Actions validation and address any failures before considering this step complete.
+
 ## 13. Decision log
 
 | Decision | Status |
