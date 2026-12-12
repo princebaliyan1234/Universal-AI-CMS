@@ -143,7 +143,11 @@ jobs:
           if (reviewedModel.pages.some((page) => page.fields.some((field) => field.editable || field.approvalStatus !== "pending"))) throw new Error("Empty approval manifest unexpectedly enabled a field");
           if (reviewedModel.collections.some((item) => item.editable || item.approvalStatus !== "pending")) throw new Error("Empty approval manifest unexpectedly enabled a collection");
           if (approvedModel.collections.filter((item) => item.approvalStatus === "approved").length !== 11) throw new Error("The owner-approved content scope was not applied exactly");
-          if (!approvedModel.collections.some((item) => item.name === "PROJECTS" && item.approvalStatus === "rejected")) throw new Error("Dormant PROJECTS was not explicitly excluded");
+          const legacyProjects = model.collections.filter((item) => item.name === "PROJECTS" && item.source.variable === "PROJECTS" && item.source.file === "projects.js");
+          if (legacyProjects.length > 1) throw new Error("Multiple legacy PROJECTS structures need manual review");
+          if (legacyProjects.length === 1 && !approvedModel.collections.some((item) => item.id === legacyProjects[0].id && item.approvalStatus === "rejected")) {
+            throw new Error("Legacy PROJECTS data still present in source must remain excluded");
+          }
           const heroProofSelector = "#hero > div.container.home-hero-inner > div.home-hero-text > div.fade-in.home-proof > div.home-proof-covers > img";
           const heroProof = approvedModel.collections.find((item) => item.source.file === "index.html" && item.source.selector === heroProofSelector);
           if (!heroProof || heroProof.itemCount !== 4 || heroProof.approvalStatus !== "approved") throw new Error("The four owner-approved Hero Proof Images were not approved exactly");
