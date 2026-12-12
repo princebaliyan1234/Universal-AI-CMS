@@ -22,6 +22,13 @@ const report: ScanReport = {
         value: "Welcome",
         source: { file: "index.html", selector: "#hero h1" },
         confidence: "high"
+      }, {
+        id: "hero-title-duplicate",
+        kind: "text",
+        label: "h1",
+        value: "Welcome",
+        source: { file: "index.html", selector: "#hero h1:nth-of-type(2)" },
+        confidence: "high"
       }]
     }]
   }],
@@ -81,6 +88,7 @@ const report: ScanReport = {
 
 const model = buildProposedContentModel(report, "test-report-hash");
 assert.equal(model.pages.length, 1);
+assert.equal(model.pages[0].fields.length, 1, "identical candidates should be deduplicated");
 assert.equal(model.pages[0].fields[0].editable, false);
 assert.equal(model.pages[0].fields[0].approvalStatus, "pending");
 assert.equal(model.collections.length, 3);
