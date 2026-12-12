@@ -276,8 +276,9 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Likely-configuration structures are excluded; unknown structures remain cautionary proposals.
 - [x] Nested JavaScript previews are preserved; bounded previews are explicitly marked partial.
 - [x] Added focused model-builder tests, including nested `versions` preservation and configuration exclusion.
-- [x] Updated GitHub Actions run #20 passed on Node.js 24: scanner typecheck, model-builder typecheck/tests, sample regression scan, portfolio scan, model generation, validation, and artifact upload.
+- [x] Updated GitHub Actions run #22 passed on Node.js 24: scanner typecheck, model-builder typecheck/tests, sample regression scan, portfolio scan, model generation, validation, and artifact upload.
 - [x] Verified the previous Node.js 20 / punycode / url.parse() deprecation warnings no longer appear in the updated run.
+- [x] Added a narrowly pinned npm install-script approval for esbuild@0.28.2; the latest run also showed no npm install-script advisory.
 - [x] Generated a real portfolio proposal: 16 page sections, 25 collection proposals, and 2 likely-configuration structures excluded.
 - [x] Added a CLI to build a proposal from a saved Scanner report and uploaded the scan report plus content model as a workflow artifact.
 - [ ] Review and approve the generated proposals; repeated DOM patterns and unknown JS structures are still unconfirmed.
@@ -290,7 +291,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - Neon persistence, authentication, dashboard, content editor, media, publishing, and website runtime.
 - Per-site private data repository automation and CMS-owned GitHub App/OAuth.
 
-**Current branch:** `maintenance-node24-content-model-builder` (PR #2 open; changes are not yet merged to `main`).\n\n**Latest verified CI:** [run #20](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48940462002) succeeded. Its artifact contains `portfolio-report.json` and `content-model.json`.
+**Current branch:** `maintenance-node24-content-model-builder` (PR #2 open; changes are not yet merged to `main`).\n\n**Latest verified CI:** [run #22](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48940570508) succeeded. Its artifact [16602268098](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48940570508/artifacts/16602268098) contains `portfolio-report.json` and `content-model.json`.
 
 ## 13. Decision log
 
