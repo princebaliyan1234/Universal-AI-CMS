@@ -49,6 +49,13 @@ const report: ScanReport = {
     }]
   }],
   repeatedGroups: [{
+    id: "hero-proof-images",
+    page: "index.html",
+    selector: "#hero > div.container.home-hero-inner > div.home-hero-text > div.fade-in.home-proof > div.home-proof-covers > img",
+    itemCount: 4,
+    sampleLabels: [],
+    confidence: "high"
+  }, {
     id: "cover-cards",
     page: "covers.html",
     selector: "#gallery > .cover-card",
@@ -146,8 +153,13 @@ assert.equal(model.pages.length, 2);
 assert.equal(model.pages[0].fields.length, 1, "identical candidates should be deduplicated");
 assert.equal(model.pages[0].fields[0].editable, false);
 assert.equal(model.pages[0].fields[0].approvalStatus, "pending");
-assert.equal(model.collections.length, 4);
-assert.notEqual(model.collections[2].id, model.collections[3].id, "different repeated DOM selectors must receive unique IDs");
+assert.equal(model.collections.length, 5);
+assert.notEqual(model.collections[3].id, model.collections[4].id, "different repeated DOM selectors must receive unique IDs");
+const heroProofProposal = model.collections[2];
+assert.equal(heroProofProposal.itemCount, 4);
+assert.equal(heroProofProposal.inferredShape?.recordCount, 4);
+assert.equal(heroProofProposal.inferredShape?.items?.find((field) => field.name === "coverRef")?.referenceTo, "COVERS");
+assert.ok(heroProofProposal.inferredShape?.items?.some((field) => field.name === "altText"));
 assert.equal(model.assetManifests.length, 1);
 assert.equal(model.assetManifests[0].name, "IMAGES");
 assert.equal(model.collections.some((item) => item.name === "IMAGES"), false);
@@ -185,6 +197,7 @@ assert.equal(approved.collections[1].editable, false);
 assert.equal(approved.collections[1].approvalStatus, "rejected");
 assert.equal(approved.collections[2].approvalStatus, "pending");
 assert.equal(approved.collections[3].approvalStatus, "pending");
+assert.equal(approved.collections[4].approvalStatus, "pending");
 
 const duplicateCollectionModel = {
   ...model,
