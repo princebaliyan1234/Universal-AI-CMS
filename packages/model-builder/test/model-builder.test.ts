@@ -31,6 +31,22 @@ const report: ScanReport = {
         confidence: "high"
       }]
     }]
+  }, {
+    path: "contact.html",
+    title: "Contact",
+    sections: [{
+      id: "contact",
+      heading: "Contact",
+      selector: "#contact",
+      candidates: [{
+        id: "contact-copy",
+        kind: "text",
+        label: "p",
+        value: "Contact us",
+        source: { file: "contact.html", selector: "#contact p" },
+        confidence: "high"
+      }]
+    }]
   }],
   repeatedGroups: [{
     id: "cover-cards",
@@ -126,7 +142,7 @@ const report: ScanReport = {
 };
 
 const model = buildProposedContentModel(report, "test-report-hash");
-assert.equal(model.pages.length, 1);
+assert.equal(model.pages.length, 2);
 assert.equal(model.pages[0].fields.length, 1, "identical candidates should be deduplicated");
 assert.equal(model.pages[0].fields[0].editable, false);
 assert.equal(model.pages[0].fields[0].approvalStatus, "pending");
