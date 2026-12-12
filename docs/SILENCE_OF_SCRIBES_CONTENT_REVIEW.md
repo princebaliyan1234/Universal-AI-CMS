@@ -69,8 +69,7 @@ The scan also excluded likely-configuration discoveries `config` and `formData`.
 8. **Featured Covers** — homepage selection referencing Covers.
 9. **Service Comparison** — two ordered lists (our benefits and comparison copy).
 10. **Book** — one record with title, status, cover media reference, external link, genres, statistics, synopsis paragraphs and tags.
-
-Hero Proof Images are included in the initial model as an optional, ordered list.
+11. **Hero Proof Images** — optional ordered list of four references to existing Covers records, with accessible alt text. The array order controls the strip order.
 
 ## Keep out of first approval
 
