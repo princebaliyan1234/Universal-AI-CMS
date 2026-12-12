@@ -54,6 +54,7 @@ apps/                       # dashboard, API, website runtime (later milestones)
 packages/
   scanner/                  # read-only source scanner
   content-schema/           # shared report and content types
+  model-builder/            # deterministic review-only content model proposals
 docs/                       # project brief, architecture, decisions
 ```
 
@@ -72,7 +73,7 @@ Only scaffold what the current milestone needs. Do not create empty applications
 
 ## Project source of truth
 
-Read [the Project Master Brief](docs/PROJECT_MASTER_BRIEF.md) before making architectural or implementation decisions. It records the public-engine/private-data-repository model and security boundaries. See [Scanner Design](docs/SCANNER_DESIGN.md) for the first milestone.
+Read [the Project Master Brief](docs/PROJECT_MASTER_BRIEF.md) before making architectural or implementation decisions. It records the public-engine/private-data-repository model and security boundaries. See [Scanner Design](docs/SCANNER_DESIGN.md) and [Content Model Builder](docs/CONTENT_MODEL_BUILDER.md) for the discovery and proposal pipeline.
 
 ## Run the scanner (after installing dependencies)
 
