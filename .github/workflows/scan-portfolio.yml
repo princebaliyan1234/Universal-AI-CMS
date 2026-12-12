@@ -73,11 +73,15 @@ jobs:
 
       - name: Build proposed content model
         working-directory: cms-engine
-        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/content-model.json --manifest-out ../../scan-output/content-model-approvals.json
+        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/content-model.json --manifest-out ../../scan-output/content-model-approvals.json --empty-manifest-out ../../scan-output/empty-approvals.json --approval-profile silence-of-scribes
 
       - name: Apply empty approval manifest (all proposals stay pending)
         working-directory: cms-engine
-        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/reviewed-content-model.json --decisions ../../scan-output/content-model-approvals.json
+        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/reviewed-content-model.json --decisions ../../scan-output/empty-approvals.json
+
+      - name: Apply owner-approved Silence of Scribes scope
+        working-directory: cms-engine
+        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/approved-content-model.json --decisions ../../scan-output/content-model-approvals.json
 
       - name: Validate portfolio scan and create summary
         working-directory: cms-engine
@@ -101,6 +105,7 @@ jobs:
           const model = JSON.parse(fs.readFileSync("scan-output/content-model.json", "utf8"));
           const manifest = JSON.parse(fs.readFileSync("scan-output/content-model-approvals.json", "utf8"));
           const reviewedModel = JSON.parse(fs.readFileSync("scan-output/reviewed-content-model.json", "utf8"));
+          const approvedModel = JSON.parse(fs.readFileSync("scan-output/approved-content-model.json", "utf8"));
 
           if (report.schemaVersion !== "1.0") throw new Error("Unexpected report schema version");
           if (!Array.isArray(report.pages) || report.pages.length < 1) throw new Error("No HTML pages were discovered");
@@ -118,8 +123,16 @@ jobs:
           const fieldIds = model.pages.flatMap((page) => page.fields.map((field) => field.id));
           if (new Set(fieldIds).size !== fieldIds.length) throw new Error("Content model contains duplicate field proposal IDs");
           if (manifest.sourceReportHash !== model.sourceReportHash) throw new Error("Approval manifest is not bound to the scanner report");
+          if (manifest.collections.filter((item) => item.decision === "approved").length !== 10) throw new Error("Approved scope manifest must approve exactly 10 collection groups");
+          if (manifest.fields.length < 1) throw new Error("Book information fields were not included in the approved scope manifest");
           if (reviewedModel.pages.some((page) => page.fields.some((field) => field.editable || field.approvalStatus !== "pending"))) throw new Error("Empty approval manifest unexpectedly enabled a field");
           if (reviewedModel.collections.some((item) => item.editable || item.approvalStatus !== "pending")) throw new Error("Empty approval manifest unexpectedly enabled a collection");
+          if (approvedModel.collections.filter((item) => item.approvalStatus === "approved").length !== 10) throw new Error("The owner-approved content scope was not applied exactly");
+          if (!approvedModel.collections.some((item) => item.name === "PROJECTS" && item.approvalStatus === "rejected")) throw new Error("Dormant PROJECTS was not explicitly excluded");
+          if (approvedModel.collections.some((item) => ["cgActive", "cgToken"].includes(item.name) && item.approvalStatus !== "pending")) throw new Error("Uncertain gallery runtime state must remain pending");
+          const approvedBook = approvedModel.pages.find((page) => page.page === "books.html" && page.selector === "section.books-section:nth-of-type(2)");
+          if (!approvedBook || approvedBook.fields.length < 1 || approvedBook.fields.some((field) => field.approvalStatus !== "approved")) throw new Error("Book information fields were not approved");
+          if (approvedModel.pages.flatMap((page) => page.fields).some((field) => field.approvalStatus === "approved" && page.page !== "books.html")) throw new Error("Non-book page fields were unexpectedly approved");
           if (!model.safety.requiresHumanApproval || model.safety.fieldsEditableByDefault) throw new Error("Content model safety defaults are invalid");
           if (model.collections.some((item) => item.name === "config")) throw new Error("Likely configuration leaked into the proposed content model");
           const coversModel = model.collections.find((item) => item.name === "COVERS");
