@@ -1,0 +1,48 @@
+name: Scanner validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-package-lock
+
+      - name: Typecheck scanner
+        run: npm run typecheck
+
+      - name: Scan sample fixture
+        run: npm run scan -- --source packages/scanner/test/fixtures/sample-site --out /tmp/scanner-report.json
+
+      - name: Validate generated report
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const report = JSON.parse(fs.readFileSync("/tmp/scanner-report.json", "utf8"));
+            if (report.schemaVersion !== "1.0") throw new Error("Unexpected schema version");
+            if (report.pages.length !== 1) throw new Error("Expected exactly one page");
+            if (report.pages[0].sections.length !== 2) throw new Error("Expected two sections");
+            if (!report.pages[0].sections.some(section => section.candidates.some(candidate => candidate.value === "Welcome to the sample site"))) {
+              throw new Error("Hero heading was not discovered");
+            }
+            if (!report.repeatedGroups.some(group => group.itemCount === 3)) {
+              throw new Error("Expected the three service cards to be detected as a repeated group");
+            }
+            console.log("Report validation passed.");
+          '
