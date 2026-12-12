@@ -257,24 +257,37 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 
 ## 12. Current status — 12 December 2026
 
-- [x] Hybrid architecture selected: Neon for live content, GitHub for code and structure.
-- [x] Existing website repository identified and inspected read-only at a high level.
-- [x] Main page structure and important JS data structures documented.
-- [x] Correct CMS repository created: `princebaliyan1234/Universal-AI-CMS`.
-- [x] GitHub write access verified by successful commits to the CMS repository.
-- [x] Multi-website distribution architecture decided: shared public engine, private per-website data repositories, Neon operational database.
-- [x] Tenant isolation, private-draft/public-snapshot boundary, and CMS-owned GitHub authorization requirements documented.
-- [x] Initial README and project/scanner documentation committed.
-- [x] Shared discovery report TypeScript types committed.
-- [x] First read-only HTML scanner CLI committed.
-- [x] A small sample HTML fixture committed.
-- [ ] Install dependencies and run TypeScript typecheck.
-- [ ] Run scanner against the sample fixture and inspect the JSON report.
-- [ ] Add JavaScript AST analysis for data-driven content such as `COVERS` and `projects.js`.
-- [ ] Scan the existing website source and review the discovery report.
-- [ ] Database, dashboard, runtime, and publishing not yet implemented.
+### Scanner v1 — implemented and verified
+- [x] Read-only HTML, JavaScript, and CSS inventory.
+- [x] HTML page/section and text/link/image candidate discovery.
+- [x] Nested repeated DOM group detection (low-confidence proposals).
+- [x] Static JavaScript object/array analysis without executing website code.
+- [x] Inline script whitespace/comment preservation and regression coverage.
+- [x] Likely-content / likely-configuration / unknown classification.
+- [x] Real portfolio scan: 4 HTML pages, 16 sections, 8 JavaScript structures, 19 possible repeated groups, 0 scanner warnings.
+- [x] Portfolio source repository remained read-only and unchanged.
 
-**Current implementation limitation:** Scanner v1 currently inventories HTML/JS/CSS and extracts HTML text/link/image candidates plus a basic repeated-direct-child heuristic. It does not yet analyze JavaScript AST or CSS rules, and has not yet been executed or typechecked in a real Node environment. Do not describe it as production-ready.
+### Maintenance and Content Model Builder — in progress
+- [x] Workflow actions upgraded to Node.js 24-compatible releases: checkout v7, setup-node v7, upload-artifact v6.
+- [x] Workflow runtime set to Node.js 24.
+- [x] Added a separate model-builder workspace.
+- [x] Added proposed content model types to the shared content schema.
+- [x] Added deterministic mapping from scan reports to review-only page fields and collection proposals.
+- [x] Likely-configuration structures are excluded; unknown structures remain cautionary proposals.
+- [x] Nested JavaScript previews are preserved; bounded previews are explicitly marked partial.
+- [x] Added focused model-builder tests, including nested `versions` preservation and configuration exclusion.
+- [ ] Run the updated GitHub Actions workflow and inspect any remaining warnings.
+- [ ] Review the generated proposal against the complete Silence of Scribes scan report.
+- [ ] Add stable field/collection identity and a human approval workflow before persistence or editing.
+
+### Not implemented yet
+- Interactive model approval UI.
+- Full JavaScript source-value extraction beyond bounded scanner previews.
+- Stable reconciliation of model IDs across scans.
+- Neon persistence, authentication, dashboard, content editor, media, publishing, and website runtime.
+- Per-site private data repository automation and CMS-owned GitHub App/OAuth.
+
+**Current branch:** `maintenance-node24-content-model-builder` (work in progress; changes are not yet merged to `main`).
 
 ## 13. Decision log
 
