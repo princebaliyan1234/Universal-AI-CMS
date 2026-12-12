@@ -119,6 +119,22 @@ export function applyApprovalDecisions(
   if (manifest.sourceReportHash !== model.sourceReportHash) {
     throw new Error("Approval manifest belongs to a different scanner report. Regenerate the manifest and review the new proposal.");
   }
+  if (!Array.isArray(manifest.fields) || !Array.isArray(manifest.collections)) {
+    throw new Error("Approval manifest must contain fields and collections arrays.");
+  }
+
+  const validateDecisions = (decisions: ContentModelApprovalManifest["fields"]): void => {
+    for (const decision of decisions) {
+      if (!decision || typeof decision.id !== "string" || decision.id.trim() === "") {
+        throw new Error("Every approval decision must contain a non-empty ID.");
+      }
+      if (decision.decision !== "approved" && decision.decision !== "rejected") {
+        throw new Error(`Invalid approval decision for ID: ${decision.id}`);
+      }
+    }
+  };
+  validateDecisions(manifest.fields);
+  validateDecisions(manifest.collections);
 
   const apply = <T extends { id: string; approvalStatus: "pending" | "approved" | "rejected"; editable: boolean }>(
     items: T[],
