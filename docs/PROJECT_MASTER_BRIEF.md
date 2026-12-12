@@ -308,7 +308,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] CI verifies the real 20-record COVERS object, nested versions.key / versions.label, and optional nested review.author / review.text.
 - [x] Model-builder tests cover nested and optional shape propagation.
 - [x] Scanner typecheck, model-builder typecheck/tests, regression fixture, real portfolio scan, model generation, validation, and artifact upload passed in run #67; scanner validation run #64 passed.
-- [x] Explicit report-hash-bound approval profile generated from verified IDs; 11 collection groups approved, 6 Book-section fields approved, and dormant `PROJECTS` explicitly rejected.
+- [x] Explicit report-hash-bound approval profile generated from verified IDs; 11 collection groups approved, 6 Book-section fields approved, and legacy `PROJECTS` excluded when present but optional after the owner's planned removal.
 - [x] Stable unique repeated-DOM proposal IDs, duplicate-ID guards, multi-page field-decision handling, and regression tests added.
 - [x] CI run [#88](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785) passed all steps, including empty-manifest safety, profile application, scope validation, and artifact upload; scanner validation run [#82](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944455501) passed.
 - [ ] Normalize Book genres, statistics, synopsis paragraphs, and tags into nested Book record fields instead of separate repeated-DOM collection proposals.
@@ -329,7 +329,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Added deterministic generic mapping that preserves each website's original collection/field names and source locators without guessing business semantics.
 - [x] Added unrelated fixture coverage for `CLIENT_STORIES` and `PHOTO_SESSIONS`, including nested optional fields and non-editable pending state.
 - [x] Documented the generic contract and the boundary between universal mapping and the Silence of Scribes-specific approval profile.
-- [ ] Await GitHub Actions validation and address any failures before considering this step complete.
+- [x] GitHub Actions run [#112](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48946243556) passed scanner/model-builder typechecks, generic mapping tests, the read-only portfolio scan, approval-profile application, validation, and artifact upload.
 
 ## 13. Decision log
 
