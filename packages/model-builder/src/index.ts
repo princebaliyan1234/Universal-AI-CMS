@@ -1,5 +1,6 @@
 import type {
   ContentModelApprovalManifest,
+  ProposedAssetManifest,
   ProposedCollection,
   ProposedContentModel,
   ProposedField,
@@ -55,8 +56,23 @@ export function buildProposedContentModel(
       reason: "Excluded because the scanner classified this structure as likely runtime or backend configuration."
     }));
 
+  const isAssetManifest = (name: string): boolean =>
+    /^(images?|assets?|media)$/i.test(name);
+
+  const assetManifests: ProposedAssetManifest[] = report.javascriptData
+    .filter((item) => item.classification !== "likely-configuration" && isAssetManifest(item.name))
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      itemCount: item.itemCount,
+      samplePreview: item.preview,
+      previewIsPartial: true,
+      sourceFile: item.file,
+      reviewNote: "Asset path registry detected. Resolve these paths into Media Library references; do not expose this registry as an ordinary editable content collection."
+    }));
+
   const javascriptCollections: ProposedCollection[] = report.javascriptData
-    .filter((item) => item.classification !== "likely-configuration")
+    .filter((item) => item.classification !== "likely-configuration" && !isAssetManifest(item.name))
     .map((item) => ({
       id: item.id,
       name: item.name,
@@ -103,6 +119,7 @@ export function buildProposedContentModel(
     sourceReportHash,
     pages,
     collections: [...javascriptCollections, ...repeatedCollections],
+    assetManifests,
     excluded,
     safety: {
       requiresHumanApproval: true,
