@@ -48,6 +48,14 @@ jobs:
         working-directory: cms-engine
         run: npm run typecheck
 
+      - name: Typecheck content model builder
+        working-directory: cms-engine
+        run: npm run modelcheck
+
+      - name: Test content model builder
+        working-directory: cms-engine
+        run: npm run modeltest
+
       - name: Scan regression fixture
         working-directory: cms-engine
         run: |
