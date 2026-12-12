@@ -88,6 +88,20 @@ export interface ScanReport {
 
 export type ProposedFieldType = "text" | "link" | "image";
 
+export type ApprovalStatus = "pending" | "approved" | "rejected";
+
+export interface ApprovalDecision {
+  id: string;
+  decision: "approved" | "rejected";
+}
+
+export interface ContentModelApprovalManifest {
+  manifestVersion: "1.0";
+  sourceReportHash: string;
+  fields: ApprovalDecision[];
+  collections: ApprovalDecision[];
+}
+
 export interface ProposedField {
   id: string;
   label: string;
@@ -95,8 +109,8 @@ export interface ProposedField {
   currentValue: string;
   source: SourceLocation;
   confidence: Confidence;
-  approvalStatus: "pending";
-  editable: false;
+  approvalStatus: ApprovalStatus;
+  editable: boolean;
   reviewNote: string;
 }
 
@@ -139,6 +153,7 @@ export interface ExcludedDiscovery {
 export interface ProposedContentModel {
   modelVersion: "1.0";
   sourceReportVersion: string;
+  sourceReportHash: string;
   pages: ProposedSectionModel[];
   collections: ProposedCollection[];
   excluded: ExcludedDiscovery[];
