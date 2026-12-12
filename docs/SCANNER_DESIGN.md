@@ -15,7 +15,7 @@ Output: a versioned JSON report containing:
 - candidate text, link, and image fields;
 - possible repeated sibling groups;
 - statically discoverable JavaScript objects and arrays, including a bounded nested preview;
-- source file, line, column, and structural locator for each candidate.
+- source file, line, column, and structural locator for each candidate. Candidate selectors use an explicit child path with `nth-of-type()` segments so repeated paragraphs, links, and images in one section do not all point to the same broad selector.
 
 ## Pipeline
 
@@ -23,8 +23,8 @@ Output: a versioned JSON report containing:
 2. Ignore dependency/build folders and secret-like files.
 3. Parse HTML structurally.
 4. Identify semantic sections and likely content containers.
-5. Extract candidate headings, paragraphs, list text, buttons, links, and images.
-6. Detect repeated sibling patterns at nested DOM levels conservatively, retaining low confidence until reviewed.
+5. Extract candidate headings, paragraphs, list text, buttons, links, and images, recording a unique structural selector for each candidate.
+6. Detect repeated sibling patterns at nested DOM levels conservatively, retaining low confidence until reviewed. Ignore known visual-only stagger and layout modifiers (for example, animation delay classes) so semantically identical cards can still be grouped.
 7. Extract inline script source without normalizing whitespace or comments, then parse JavaScript with Acorn without executing it.
 8. Discover object/array initializers and simple object/array assignments.
 9. Extract only statically knowable literal values into a bounded preview; dynamic expressions are omitted.
@@ -70,4 +70,4 @@ Do not store customer secrets, tokens, or credentials in scanner reports or per-
 
 ## Known limitations of the first increment
 
-The HTML pass cannot reliably infer every runtime-generated element, CSS background image, framework component, or semantic relationship. Nested sibling detection can surface false positives and all repeated groups remain review candidates. The JavaScript pass currently recognizes literal object/array initializers and simple assignments; imported values, computed properties, and runtime-generated content remain out of scope.
+The HTML pass cannot reliably infer every runtime-generated element, CSS background image, framework component, or semantic relationship. Candidate selectors identify a DOM node but do not prove that the content is safe or appropriate to edit; human approval is still required. Nested sibling detection can surface false positives and all repeated groups remain review candidates. The JavaScript pass currently recognizes literal object/array initializers and simple assignments; imported values, computed properties, and runtime-generated content remain out of scope.

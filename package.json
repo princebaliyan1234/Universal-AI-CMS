@@ -5,10 +5,17 @@
   "type": "module",
   "workspaces": [
     "packages/content-schema",
-    "packages/scanner"
+    "packages/scanner",
+    "packages/model-builder"
   ],
   "scripts": {
     "scan": "npm run scan --workspace @universal-ai-cms/scanner --",
-    "typecheck": "npm run typecheck --workspace @universal-ai-cms/scanner"
+    "typecheck": "npm run typecheck --workspace @universal-ai-cms/scanner",
+    "modelcheck": "npm run typecheck --workspace @universal-ai-cms/model-builder",
+    "modeltest": "npm run test --workspace @universal-ai-cms/model-builder",
+    "model": "npm run model --workspace @universal-ai-cms/model-builder --"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

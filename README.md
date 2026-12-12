@@ -29,7 +29,7 @@ The future product must use its own GitHub App/OAuth authorization flow. A devel
 
 **Licensing note:** this repository may be publicly visible, but public visibility does not grant an open-source licence. An explicit licence must be selected and added before the project is described as open source or offered for unrestricted reuse.
 
-## Current milestone: Scanner v1
+## Current milestones: Scanner v1 and Content Model Builder v1
 
 Build a deterministic, read-only scanner that can inspect a website source directory and produce a JSON discovery report.
 
@@ -45,6 +45,8 @@ Scanner v1 will:
 
 It will not execute website JavaScript, rewrite source files, connect to production databases, or publish content.
 
+The Content Model Builder converts the scan report into a review-only proposal of page fields and collections. All proposals require human approval and remain non-editable by default. Likely configuration is excluded, unknown structures are flagged for caution, and nested previews are retained. See [Content Model Builder v1](docs/CONTENT_MODEL_BUILDER.md) and the [Silence of Scribes content review](docs/SILENCE_OF_SCRIBES_CONTENT_REVIEW.md).
+
 ## Repository structure
 
 ```text
@@ -52,6 +54,7 @@ apps/                       # dashboard, API, website runtime (later milestones)
 packages/
   scanner/                  # read-only source scanner
   content-schema/           # shared report and content types
+  model-builder/            # deterministic review-only content model proposals
 docs/                       # project brief, architecture, decisions
 ```
 
@@ -70,7 +73,7 @@ Only scaffold what the current milestone needs. Do not create empty applications
 
 ## Project source of truth
 
-Read [the Project Master Brief](docs/PROJECT_MASTER_BRIEF.md) before making architectural or implementation decisions. It records the public-engine/private-data-repository model and security boundaries. See [Scanner Design](docs/SCANNER_DESIGN.md) for the first milestone.
+Read [the Project Master Brief](docs/PROJECT_MASTER_BRIEF.md) before making architectural or implementation decisions. It records the public-engine/private-data-repository model and security boundaries. See [Scanner Design](docs/SCANNER_DESIGN.md) and [Content Model Builder](docs/CONTENT_MODEL_BUILDER.md) for the discovery and proposal pipeline.
 
 ## Run the scanner (after installing dependencies)
 
@@ -79,6 +82,11 @@ From the repository root:
 ```bash
 npm install
 npm run scan -- --source ./path/to/site --out ./scanner-report.json
+npm run modelcheck
+npm run modeltest
+npm run model -- --report ./scanner-report.json --out ./content-model.json --manifest-out ./content-model-approvals.json
+# After reviewing the proposal and adding explicit decisions:
+npm run model -- --report ./scanner-report.json --out ./reviewed-content-model.json --decisions ./content-model-approvals.json
 ```
 
-The scanner writes the report to the requested output path. Keep that path outside the scanned website directory.
+The scanner writes the report to the requested output path. Keep that path outside the scanned website directory. The model builder reads that report and writes a separate review-only proposal plus an optional report-hash-bound approval template. It never edits the website or enables fields automatically. Only explicit approved decisions can set a proposal to editable; stale reports, unknown IDs, duplicate decisions, and malformed decisions are rejected.

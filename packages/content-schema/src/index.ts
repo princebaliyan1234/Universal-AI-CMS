@@ -84,3 +84,94 @@ export interface ScanReport {
   inventory: SourceFileInventory;
   warnings: string[];
 }
+
+
+export type ProposedFieldType = "text" | "link" | "image";
+
+export type ApprovalStatus = "pending" | "approved" | "rejected";
+
+export interface ApprovalDecision {
+  id: string;
+  decision: "approved" | "rejected";
+}
+
+export interface ContentModelApprovalManifest {
+  manifestVersion: "1.0";
+  sourceReportHash: string;
+  fields: ApprovalDecision[];
+  collections: ApprovalDecision[];
+}
+
+export interface ProposedField {
+  id: string;
+  label: string;
+  type: ProposedFieldType;
+  currentValue: string;
+  source: SourceLocation;
+  confidence: Confidence;
+  approvalStatus: ApprovalStatus;
+  editable: boolean;
+  reviewNote: string;
+}
+
+export interface ProposedSectionModel {
+  id: string;
+  page: string;
+  heading: string | null;
+  selector: string;
+  fields: ProposedField[];
+}
+
+export interface ProposedCollection {
+  id: string;
+  name: string;
+  sourceKind: "javascript-object" | "javascript-array" | "repeated-dom-group";
+  itemCount: number;
+  samplePreview: JsonValue | null;
+  previewIsPartial: boolean;
+  source: {
+    file: string;
+    selector?: string;
+    variable?: string;
+    line?: number;
+    column?: number;
+  };
+  classification: "likely-content" | "unknown";
+  confidence: Confidence;
+  approvalStatus: ApprovalStatus;
+  editable: boolean;
+  reviewNote: string;
+}
+
+export interface ProposedAssetManifest {
+  id: string;
+  name: string;
+  itemCount: number;
+  samplePreview: JsonValue;
+  previewIsPartial: boolean;
+  sourceFile: string;
+  reviewNote: string;
+}
+
+export interface ExcludedDiscovery {
+  id: string;
+  name: string;
+  sourceFile: string;
+  reason: string;
+}
+
+export interface ProposedContentModel {
+  modelVersion: "1.0";
+  sourceReportVersion: string;
+  sourceReportHash: string;
+  pages: ProposedSectionModel[];
+  collections: ProposedCollection[];
+  assetManifests: ProposedAssetManifest[];
+  excluded: ExcludedDiscovery[];
+  safety: {
+    requiresHumanApproval: true;
+    fieldsEditableByDefault: false;
+    configurationExcluded: true;
+    websiteSourceModified: false;
+  };
+}

@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - ".github/workflows/scan-portfolio.yml"
+      - "package.json"
+      - "packages/**"
+      - "docs/**"
   workflow_dispatch:
     inputs:
       source_ref:
@@ -21,13 +24,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out Universal AI CMS
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: cms-engine
           persist-credentials: false
 
       - name: Check out portfolio source (read-only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: princebaliyan1234/Silence_of_Scribes_Portfolio
           ref: ${{ inputs.source_ref }}
@@ -35,9 +38,10 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
+          package-manager-cache: false
 
       - name: Install scanner dependencies
         working-directory: cms-engine
@@ -46,6 +50,14 @@ jobs:
       - name: Typecheck scanner
         working-directory: cms-engine
         run: npm run typecheck
+
+      - name: Typecheck content model builder
+        working-directory: cms-engine
+        run: npm run modelcheck
+
+      - name: Test content model builder
+        working-directory: cms-engine
+        run: npm run modeltest
 
       - name: Scan regression fixture
         working-directory: cms-engine
@@ -59,6 +71,14 @@ jobs:
           mkdir -p scan-output
           npm run scan -- --source ../../../portfolio-source --out ../../scan-output/portfolio-report.json
 
+      - name: Build proposed content model
+        working-directory: cms-engine
+        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/content-model.json --manifest-out ../../scan-output/content-model-approvals.json
+
+      - name: Apply empty approval manifest (all proposals stay pending)
+        working-directory: cms-engine
+        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/reviewed-content-model.json --decisions ../../scan-output/content-model-approvals.json
+
       - name: Validate portfolio scan and create summary
         working-directory: cms-engine
         run: |
@@ -68,8 +88,19 @@ jobs:
           const sample = JSON.parse(fs.readFileSync("scan-output/sample-report.json", "utf8"));
           const inlineFixture = sample.javascriptData.find((item) => item.name === "INLINE_CONTENT");
           if (!inlineFixture) throw new Error("Inline JavaScript after a // comment was not discovered");
+          for (const page of sample.pages) {
+            for (const section of page.sections) {
+              const selectors = section.candidates.map((candidate) => candidate.source.selector);
+              if (new Set(selectors).size !== selectors.length) {
+                throw new Error("Scanner produced duplicate candidate selectors in " + page.path + " / " + section.id);
+              }
+            }
+          }
 
           const report = JSON.parse(fs.readFileSync("scan-output/portfolio-report.json", "utf8"));
+          const model = JSON.parse(fs.readFileSync("scan-output/content-model.json", "utf8"));
+          const manifest = JSON.parse(fs.readFileSync("scan-output/content-model-approvals.json", "utf8"));
+          const reviewedModel = JSON.parse(fs.readFileSync("scan-output/reviewed-content-model.json", "utf8"));
 
           if (report.schemaVersion !== "1.0") throw new Error("Unexpected report schema version");
           if (!Array.isArray(report.pages) || report.pages.length < 1) throw new Error("No HTML pages were discovered");
@@ -80,6 +111,18 @@ jobs:
           const covers = structures.find((item) => item.name === "COVERS" && item.file.startsWith("covers.html#inline-script"));
           if (!covers) throw new Error("The inline COVERS object in covers.html was not discovered");
           if (report.repeatedGroups.length < 1) throw new Error("No nested repeated groups were detected");
+          if (!report.repeatedGroups.some((group) => group.selector.includes(".home-deliver"))) throw new Error("Service cards with visual modifier classes were not grouped");
+          if (model.modelVersion !== "1.0") throw new Error("Unexpected content model version");
+          if (manifest.sourceReportHash !== model.sourceReportHash) throw new Error("Approval manifest is not bound to the scanner report");
+          if (reviewedModel.pages.some((page) => page.fields.some((field) => field.editable || field.approvalStatus !== "pending"))) throw new Error("Empty approval manifest unexpectedly enabled a field");
+          if (reviewedModel.collections.some((item) => item.editable || item.approvalStatus !== "pending")) throw new Error("Empty approval manifest unexpectedly enabled a collection");
+          if (!model.safety.requiresHumanApproval || model.safety.fieldsEditableByDefault) throw new Error("Content model safety defaults are invalid");
+          if (model.collections.some((item) => item.name === "config")) throw new Error("Likely configuration leaked into the proposed content model");
+          if (!model.collections.some((item) => item.name === "COVERS")) throw new Error("COVERS collection proposal is missing");
+          if (model.collections.some((item) => item.name === "IMAGES")) throw new Error("IMAGES asset registry must not become a content collection");
+          if (!model.assetManifests.some((item) => item.name === "IMAGES")) throw new Error("IMAGES asset manifest proposal is missing");
+          if (model.pages.some((page) => page.fields.some((field) => field.editable || field.approvalStatus !== "pending"))) throw new Error("A proposed field was enabled without approval");
+          if (model.collections.some((item) => item.editable || item.approvalStatus !== "pending")) throw new Error("A proposed collection was enabled without approval");
 
           const sectionCount = report.pages.reduce((n, page) => n + page.sections.length, 0);
           const structureRows = structures.length
@@ -116,9 +159,13 @@ jobs:
           NODE
 
       - name: Upload scan report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          name: silence-of-scribes-portfolio-scan
-          path: cms-engine/scan-output/portfolio-report.json
+          name: silence-of-scribes-scan-and-content-model
+          path: |
+            cms-engine/scan-output/portfolio-report.json
+            cms-engine/scan-output/content-model.json
+            cms-engine/scan-output/content-model-approvals.json
+            cms-engine/scan-output/reviewed-content-model.json
           if-no-files-found: error
           retention-days: 7

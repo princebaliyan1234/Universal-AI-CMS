@@ -1,0 +1,200 @@
+import type {
+  ContentModelApprovalManifest,
+  ProposedAssetManifest,
+  ProposedCollection,
+  ProposedContentModel,
+  ProposedField,
+  ScanReport
+} from "../../content-schema/src/index.js";
+
+function fieldId(page: string, sectionId: string, candidateId: string): string {
+  return [page, sectionId, candidateId].join(":").replace(/[^a-z0-9:_-]/gi, "-");
+}
+
+/**
+ * Converts scanner discoveries into a review-only model proposal.
+ * It never enables editing and never copies likely configuration into the model.
+ */
+export function buildProposedContentModel(
+  report: ScanReport,
+  sourceReportHash: string
+): ProposedContentModel {
+  const pages = report.pages.flatMap((page) =>
+    page.sections.map((section) => ({
+      id: section.id,
+      page: page.path,
+      heading: section.heading,
+      selector: section.selector,
+      fields: section.candidates
+        .filter((candidate, index, candidates) =>
+          candidates.findIndex((other) =>
+            other.kind === candidate.kind &&
+            other.label === candidate.label &&
+            other.value === candidate.value
+          ) === index
+        )
+        .map((candidate): ProposedField => ({
+          id: fieldId(page.path, section.id, candidate.id),
+          label: candidate.label,
+          type: candidate.kind,
+          currentValue: candidate.value,
+          source: candidate.source,
+          confidence: candidate.confidence,
+          approvalStatus: "pending",
+          editable: false,
+          reviewNote: "Candidate extracted from HTML. Confirm that this is owner-managed content and that the selector is stable. Identical candidates in the same section are deduplicated to avoid repeated marquee copies."
+        }))
+    }))
+  );
+
+  const excluded = report.javascriptData
+    .filter((item) => item.classification === "likely-configuration")
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      sourceFile: item.file,
+      reason: "Excluded because the scanner classified this structure as likely runtime or backend configuration."
+    }));
+
+  const isAssetManifest = (name: string): boolean =>
+    /^(images?|assets?|media)$/i.test(name);
+
+  const assetManifests: ProposedAssetManifest[] = report.javascriptData
+    .filter((item) => item.classification !== "likely-configuration" && isAssetManifest(item.name))
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      itemCount: item.itemCount,
+      samplePreview: item.preview,
+      previewIsPartial: true,
+      sourceFile: item.file,
+      reviewNote: "Asset path registry detected. Resolve these paths into Media Library references; do not expose this registry as an ordinary editable content collection."
+    }));
+
+  const javascriptCollections: ProposedCollection[] = report.javascriptData
+    .filter((item) => item.classification !== "likely-configuration" && !isAssetManifest(item.name))
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      sourceKind: item.kind === "array" ? "javascript-array" : "javascript-object",
+      itemCount: item.itemCount,
+      samplePreview: item.preview,
+      previewIsPartial: true,
+      source: {
+        file: item.file,
+        variable: item.name,
+        line: item.source.line,
+        column: item.source.column
+      },
+      classification: item.classification === "likely-content" ? "likely-content" : "unknown",
+      confidence: item.confidence,
+      approvalStatus: "pending",
+      editable: false,
+      reviewNote: item.classification === "likely-content"
+        ? "Likely website content. Review the complete source shape and approve fields before enabling editing."
+        : "Unclassified application data. Review carefully; do not enable editing until its purpose and safety are confirmed."
+    }));
+
+  const repeatedCollections: ProposedCollection[] = report.repeatedGroups.map((group) => ({
+    id: group.id,
+    name: group.selector,
+    sourceKind: "repeated-dom-group",
+    itemCount: group.itemCount,
+    samplePreview: group.sampleLabels,
+    previewIsPartial: true,
+    source: {
+      file: group.page,
+      selector: group.selector
+    },
+    classification: "unknown",
+    confidence: group.confidence,
+    approvalStatus: "pending",
+    editable: false,
+    reviewNote: "Repeated markup is only a visual-pattern hint. Confirm that these items form a real content collection rather than duplicated layout or controls."
+  }));
+
+  return {
+    modelVersion: "1.0",
+    sourceReportVersion: report.schemaVersion,
+    sourceReportHash,
+    pages,
+    collections: [...javascriptCollections, ...repeatedCollections],
+    assetManifests,
+    excluded,
+    safety: {
+      requiresHumanApproval: true,
+      fieldsEditableByDefault: false,
+      configurationExcluded: true,
+      websiteSourceModified: false
+    }
+  };
+}
+
+/**
+ * Applies explicit human decisions to an existing proposal.
+ * Unknown IDs, duplicate decisions, and stale report hashes are rejected.
+ */
+export function applyApprovalDecisions(
+  model: ProposedContentModel,
+  manifest: ContentModelApprovalManifest
+): ProposedContentModel {
+  if (manifest.manifestVersion !== "1.0") {
+    throw new Error("Unsupported approval manifest version.");
+  }
+  if (manifest.sourceReportHash !== model.sourceReportHash) {
+    throw new Error("Approval manifest belongs to a different scanner report. Regenerate the manifest and review the new proposal.");
+  }
+  if (!Array.isArray(manifest.fields) || !Array.isArray(manifest.collections)) {
+    throw new Error("Approval manifest must contain fields and collections arrays.");
+  }
+
+  const validateDecisions = (decisions: ContentModelApprovalManifest["fields"]): void => {
+    for (const decision of decisions) {
+      if (!decision || typeof decision.id !== "string" || decision.id.trim() === "") {
+        throw new Error("Every approval decision must contain a non-empty ID.");
+      }
+      if (decision.decision !== "approved" && decision.decision !== "rejected") {
+        throw new Error(`Invalid approval decision for ID: ${decision.id}`);
+      }
+    }
+  };
+  validateDecisions(manifest.fields);
+  validateDecisions(manifest.collections);
+
+  const apply = <T extends { id: string; approvalStatus: "pending" | "approved" | "rejected"; editable: boolean }>(
+    items: T[],
+    decisions: ContentModelApprovalManifest["fields"]
+  ): T[] => {
+    const knownIds = new Set(items.map((item) => item.id));
+    const seen = new Set<string>();
+
+    for (const decision of decisions) {
+      if (seen.has(decision.id)) {
+        throw new Error(`Duplicate approval decision for ID: ${decision.id}`);
+      }
+      if (!knownIds.has(decision.id)) {
+        throw new Error(`Approval decision references unknown ID: ${decision.id}`);
+      }
+      seen.add(decision.id);
+    }
+
+    const decisionMap = new Map(decisions.map((decision) => [decision.id, decision.decision]));
+    return items.map((item) => {
+      const status = decisionMap.get(item.id) ?? "pending";
+      return { ...item, approvalStatus: status, editable: status === "approved" };
+    });
+  };
+
+  return {
+    ...model,
+    pages: model.pages.map((page) => ({
+      ...page,
+      fields: apply(page.fields, manifest.fields)
+    })),
+    collections: apply(model.collections, manifest.collections),
+    safety: {
+      ...model.safety,
+      fieldsEditableByDefault: false
+    }
+  };
+}
