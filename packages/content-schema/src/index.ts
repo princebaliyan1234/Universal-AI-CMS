@@ -73,6 +73,7 @@ export interface DiscoveredJsData {
   itemCount: number;
   keys: string[];
   preview: JsonValue;
+  shape?: InferredDataShape;
   source: {
     file: string;
     line: number;
