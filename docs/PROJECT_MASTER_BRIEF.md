@@ -300,7 +300,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] The profile is exact-selector/source/count matched and bound to the scan report SHA-256. Unselected proposals remain pending.
 - [x] The empty-manifest path is still tested separately; all proposals remain pending when no decisions are supplied.
 - [x] The Book genres, statistics, synopsis paragraphs, and tags are approved conceptually as nested Book fields but remain pending as repeated-DOM proposals until normalized into the Book schema. Hero Proof Images remain pending.
-- [x] Latest artifact [16604161743](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944404537/artifacts/16604516088) contains the scan report, proposed model, hash-bound approval manifest, empty reviewed model, and partially approved model.
+- [x] Latest artifact [16604161743](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785/artifacts/16603679184) contains the scan report, proposed model, hash-bound approval manifest, empty reviewed model, and partially approved model.
 
 ### Post-PR #2 work in progress — PR #3
 - [x] AST-based JavaScript structure inference added: field names, value type unions, optionality, occurrence counts, nested object properties, and array item shapes; literal content values are not copied into schema metadata.
@@ -310,7 +310,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 - [x] Scanner typecheck, model-builder typecheck/tests, regression fixture, real portfolio scan, model generation, validation, and artifact upload passed in run #67; scanner validation run #64 passed.
 - [x] Explicit report-hash-bound approval profile generated from verified IDs; 10 collection groups approved, 6 Book-section fields approved, and dormant `PROJECTS` explicitly rejected.
 - [x] Stable unique repeated-DOM proposal IDs, duplicate-ID guards, multi-page field-decision handling, and regression tests added.
-- [x] CI run [#87](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944404537) passed all steps, including empty-manifest safety, profile application, scope validation, and artifact upload; scanner validation run [#81](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944408589) passed.
+- [x] CI run [#88](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785) passed all steps, including empty-manifest safety, profile application, scope validation, and artifact upload; scanner validation run [#82](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944455501) passed.
 - [ ] Normalize Book genres, statistics, synopsis paragraphs, and tags into nested Book record fields instead of separate repeated-DOM collection proposals.
 
 ### Not implemented yet
@@ -322,7 +322,7 @@ Snapshots need schema and publication version IDs, validation, previous-version 
 
 **Current branch:** `feature/approved-content-model-and-deep-inference` (PR #3 open; do not merge until the owner reviews it).
 
-**Latest verified CI:** [portfolio scan run #87](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944404537) and [scanner validation run #81](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944408589) both succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944404537/artifacts/16604516088) contains the report, proposal, approval manifest, empty-reviewed model, and approved-scope model.
+**Latest verified CI:** [portfolio scan run #88](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785) and [scanner validation run #82](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944455501) both succeeded. The [artifact](https://github.com/princebaliyan1234/Universal-AI-CMS/actions/runs/48944451785/artifacts/16603679184) contains the report, proposal, approval manifest, empty-reviewed model, and approved-scope model.
 
 ## 13. Decision log
 
