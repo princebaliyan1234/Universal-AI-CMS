@@ -118,6 +118,8 @@ jobs:
           if (!model.safety.requiresHumanApproval || model.safety.fieldsEditableByDefault) throw new Error("Content model safety defaults are invalid");
           if (model.collections.some((item) => item.name === "config")) throw new Error("Likely configuration leaked into the proposed content model");
           if (!model.collections.some((item) => item.name === "COVERS")) throw new Error("COVERS collection proposal is missing");
+          if (model.collections.some((item) => item.name === "IMAGES")) throw new Error("IMAGES asset registry must not become a content collection");
+          if (!model.assetManifests.some((item) => item.name === "IMAGES")) throw new Error("IMAGES asset manifest proposal is missing");
           if (model.pages.some((page) => page.fields.some((field) => field.editable || field.approvalStatus !== "pending"))) throw new Error("A proposed field was enabled without approval");
           if (model.collections.some((item) => item.editable || item.approvalStatus !== "pending")) throw new Error("A proposed collection was enabled without approval");
 
