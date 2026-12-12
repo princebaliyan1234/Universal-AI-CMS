@@ -6,6 +6,7 @@ export interface InferredShapeField {
   types: InferredValueType[];
   optional: boolean;
   occurrences: number;
+  referenceTo?: string;
   properties?: InferredShapeField[];
   items?: InferredShapeField[];
 }
