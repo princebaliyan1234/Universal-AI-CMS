@@ -6,7 +6,7 @@ import type {
   ContentModelApprovalManifest,
   ScanReport
 } from "../../content-schema/src/index.js";
-import { applyApprovalDecisions, buildProposedContentModel, createSilenceOfScribesApprovalManifest } from "./index.js";
+import { applyApprovalDecisions, applySilenceOfScribesContentProfile, buildProposedContentModel, createSilenceOfScribesApprovalManifest } from "./index.js";
 
 function argument(args: string[], name: string): string | undefined {
   const index = args.indexOf(name);
@@ -49,6 +49,9 @@ async function main(): Promise<void> {
 
   if (approvalProfile && approvalProfile !== "silence-of-scribes") {
     throw new Error(`Unsupported approval profile: ${approvalProfile}`);
+  }
+  if (approvalProfile === "silence-of-scribes") {
+    model = applySilenceOfScribesContentProfile(model);
   }
 
   if (manifestOutputArg) {
