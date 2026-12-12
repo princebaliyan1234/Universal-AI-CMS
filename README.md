@@ -83,6 +83,7 @@ npm install
 npm run scan -- --source ./path/to/site --out ./scanner-report.json
 npm run modelcheck
 npm run modeltest
+npm run model -- --report ./scanner-report.json --out ./content-model.json
 ```
 
-The scanner writes the report to the requested output path. Keep that path outside the scanned website directory.
+The scanner writes the report to the requested output path. Keep that path outside the scanned website directory. The model builder reads that report and writes a separate review-only proposal; it never edits the website or enables fields automatically.
