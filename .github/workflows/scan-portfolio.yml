@@ -73,7 +73,7 @@ jobs:
 
       - name: Build proposed content model
         working-directory: cms-engine
-        run: npm run model -- --report ./scan-output/portfolio-report.json --out ./scan-output/content-model.json
+        run: npm run model -- --report ../../scan-output/portfolio-report.json --out ../../scan-output/content-model.json
 
       - name: Validate portfolio scan and create summary
         working-directory: cms-engine
